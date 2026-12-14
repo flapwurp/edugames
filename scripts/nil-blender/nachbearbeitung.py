@@ -49,11 +49,11 @@ def main():
     meta = {}
     for p in sorted(glob.glob(os.path.join(RAW, "sprites", "*.png"))):
         name = os.path.basename(p)[:-4]
-        im = Image.open(p).convert("RGBA")
-        im = outline(im, 3)
-        save(im, name + ".webp", q=86)
         with open(p[:-4] + ".json") as fh:
             meta[name] = json.load(fh)
+        im = Image.open(p).convert("RGBA")
+        im = outline(im, meta[name].pop("outline", 3))
+        save(im, name + ".webp", q=86)
     for p in sorted(glob.glob(os.path.join(RAW, "felder", "*.png"))):
         name = os.path.basename(p)[:-4]
         save(Image.open(p).convert("RGBA"), name + ".webp", q=84)

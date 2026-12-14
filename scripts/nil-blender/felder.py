@@ -111,9 +111,9 @@ def state(name):
                 from requisiten import cyl
                 cyl((x, y, 0.4), (x + math.cos(a) * 5, y + math.sin(a) * 5, 0.6), 0.5, 0.5, straw, n=4)
     elif name == "schlamm":
-        top = M("Nassschlamm", "#2a2018", rough=0.32, noise=("#1c150f", "#3a2c20"), bump=0.4, scale=0.15, spec=0.35)
+        top = M("Nassschlamm", "#3b2614", rough=0.55, noise=("#2a1a0c", "#4e331b"), bump=0.4, scale=0.15, spec=0.12)
         slab(lambda x, y: 1.2 * math.sin(x * 0.05 + y * 0.03) + 0.8 * math.sin(x * 0.13 - y * 0.07), top, kemet)
-        water = M("Pfütze", "#56707a", rough=0.08, spec=0.6)
+        water = M("Pfütze", "#5a4a32", rough=0.15, spec=0.35)
         for k in range(9):
             x, y = r.uniform(20, WIDTH - 20), r.uniform(25, DEPTH_PX - 20)
             rx, ry = r.uniform(6, 16), r.uniform(4, 10)

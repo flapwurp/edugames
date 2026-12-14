@@ -30,7 +30,11 @@ Im Ordner `scripts/nil-blender/` nacheinander (Rohbilder landen in `_roh/`, nich
 ```
 
 ```bash
-~/nil-blender-venv/bin/python requisiten.py    # Palmen, Papyrus, Häuser, Speicher, Deich, Nilmesser …
+~/nil-blender-venv/bin/python requisiten.py    # Palmen, Papyrus, Häuser, Speicher, Deich, Nilmesser, Rind, Schaduf, Berufe …
+```
+
+```bash
+~/nil-blender-venv/bin/python figuren.py       # Menschen als Gliederpuppe (Glieder je Hautton, Köpfe, Rumpf, Schurz)
 ```
 
 ```bash

@@ -55,3 +55,19 @@ test("Gebäude-Funktionen behalten ihre Schnittstelle (Galerie, Gesten)", () => 
     A.palm({ x: 5, y: 100 }), A.papyrus({ x: 5, y: 60 }), A.nilometer({ x: 64, yBottom: 516, yTop: 196, marks: { gut: 286 } }), A.fieldSoil("gepflueg", 10, 200, 300, 14)])
     assert.ok(svg.includes("<image") && !/NaN|undefined/.test(svg));
 });
+
+test("Figuren als Gliederpuppe: jede Pose, jeder Hautton und jede Requisite nutzt vorhandene Blender-Teile", () => {
+  const imgs = svg => [...svg.matchAll(/href="img\/([^"]+)\.webp"/g)].map(m => m[1]);
+  for (const pose of Object.keys(A.POSES)) for (let n = 0; n < 6; n++) for (const kind of [false, true]){
+    const svg = A.person({ x: 50, y: 100, pose, n, kind, flip: n % 2 === 1 });
+    assert.ok(!/NaN|undefined/.test(svg), `${pose}/${n}`);
+    const used = imgs(svg);
+    assert.ok(used.length >= 10, `${pose}: Teile fehlen`);
+    for (const name of used) assert.ok(SPRITES[name], `${name} fehlt in sprites.js`);
+  }
+  for (const svg of [A.plowTeam({ x: 100, y: 100 }), A.shaduf({ x: 200, y: 300, t: 0 }), A.shaduf({ x: 200, y: 300, t: 1 }),
+    A.potter({ x: 10, y: 50 }), A.weaver({ x: 10, y: 50 }), A.surveyor({ x: 10, y: 50 }), A.steward({ x: 10, y: 50 }), A.basketRow({ x: 0, y: 0, n: 8 })]){
+    assert.ok(!/NaN|undefined/.test(svg));
+    for (const name of imgs(svg)) assert.ok(SPRITES[name], `${name} fehlt in sprites.js`);
+  }
+});

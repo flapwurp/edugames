@@ -203,7 +203,8 @@ let quiet = false;   // beim Vorspielen der Lehrerkonsole nichts zeichnen
 function render(){ if (quiet) return; ({ start, spiel, bilanz, quelle, urteil, impuls }[S.screen] || start)(); }
 
 function layout(sceneSVG, panelHTML){
-  const prev = $app.querySelector(".stage .scene")?.dataset.level;
+  const old = $app.querySelector(".stage .scene");
+  const prev = old && old.dataset.level != null ? { level: old.dataset.level, kind: old.dataset.kind } : null;
   $app.innerHTML = `${topbar()}<div class="stage">${sceneSVG}</div><section class="panel">${panelHTML}</section>
     <p class="portrait-hint">${esc(GAME.hochkant)}</p>`;
   animateWater(prev);
@@ -212,8 +213,8 @@ function layout(sceneSVG, panelHTML){
 /* Wasser steigt bzw. fällt sichtbar vom alten zum neuen Stand (v0.7): Zwischenstände neu zeichnen */
 function animateWater(prev){
   const svg = $app.querySelector(".stage .scene");
-  if (prev == null || !svg || !A.MOTION) return;
-  const from = +prev, to = +svg.dataset.level;
+  if (!prev || !svg || !A.MOTION) return;
+  const from = +prev.level, to = +svg.dataset.level;
   if (!Number.isFinite(from) || !Number.isFinite(to) || from === to || Math.abs(from - to) > 260) return;
   const kind = svg.dataset.kind, b = svg.dataset.barrier;
   const barrier = b ? { x0: +b.split(",")[0], top: +b.split(",")[1] } : null;
@@ -223,8 +224,12 @@ function animateWater(prev){
   const step = now => {
     if (!wb.isConnected) return;
     const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    const w = waterLayers(from + (to - from) * e, kind, barrier);
+    const lvl = from + (to - from) * e;
+    const w = waterLayers(lvl, kind, barrier, prev.kind !== kind ? { from: prev.kind, t: e } : null);
     wb.innerHTML = w.back; wf.innerHTML = w.front;
+    // Felder werden erst nass, wenn das Wasser sie erreicht (bzw. bleiben nass, bis es sie freigibt)
+    svg.querySelectorAll(".soil-wet[data-fy]").forEach(g => g.setAttribute("visibility", +g.dataset.fy > lvl ? "visible" : "hidden"));
+    svg.querySelectorAll(".soil-dry[data-fy]").forEach(g => g.setAttribute("visibility", +g.dataset.fy > lvl ? "hidden" : "visible"));
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
