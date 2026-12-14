@@ -75,17 +75,30 @@ const WCOL = {
   flut: { top: "#9c9a6a", face: "#7c8a5e", deep: "#4f5a38", hi: "#d9d5a6" }
 };
 
-/* Wasser hinter dem Gelände: Grundfarbe des Wasserkörpers */
-function waterBack(level, kind, reach){
+/* Farben zwischen zwei Wasserarten mischen (beim Steigen bzw. Fallen) */
+const hexMix = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, "0")).join("");
+function wcol(kind, mix){
   const c = WCOL[kind] || WCOL.nil;
+  if (!mix || !WCOL[mix.from] || mix.from === kind) return c;
+  const o = WCOL[mix.from];
+  return Object.fromEntries(Object.keys(c).map(k => [k, hexMix(o[k], c[k], mix.t)]));
+}
+
+/* Wasser hinter dem Gelände: Grundfarbe des Wasserkörpers */
+function waterBack(level, kind, reach, mix = null){
+  const c = wcol(kind, mix);
+  kind = mix ? "mix" : kind;
   return `<defs><linearGradient id="wg-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.face}"/><stop offset="1" stop-color="${c.deep}"/></linearGradient></defs>
     <g><rect x="0" y="${level}" width="${reach.toFixed(1)}" height="${H - level + 60}" fill="url(#wg-${kind})"/></g>`;
 }
 
 /* Wasser vor dem Gelände: durchscheinende Schnittfläche, Oberfläche in die Tiefe (BAND), Wellen und Glitzern */
-function waterFront(level, kind, reach){
-  const c = WCOL[kind] || WCOL.nil;
-  const flood = kind === "flut";
+function waterFront(level, kind, reach, mix = null){
+  const c = wcol(kind, mix);
+  // Schwebteilchen der Flut blenden mit über
+  const silt = kind === "flut" ? (mix && mix.from !== "flut" ? mix.t : 1) : (mix && mix.from === "flut" ? 1 - mix.t : 0);
+  const flood = silt > 0.5;
+  kind = mix ? "mix" : kind;
   const R = reach.toFixed(1);
   let s = `<defs><linearGradient id="wf-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.face}" stop-opacity=".55"/><stop offset=".5" stop-color="${c.face}" stop-opacity=".7"/><stop offset="1" stop-color="${c.deep}" stop-opacity=".85"/></linearGradient>
     <linearGradient id="wt-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.top}" stop-opacity=".93"/><stop offset=".7" stop-color="${c.top}" stop-opacity=".96"/><stop offset="1" stop-color="${c.hi}" stop-opacity="1"/></linearGradient></defs>`;
@@ -98,8 +111,8 @@ function waterFront(level, kind, reach){
     const anim = A.MOTION ? `<animate attributeName="opacity" values="0;.35;0" dur="${(3 + r() * 3).toFixed(1)}s" begin="-${(r() * 4).toFixed(1)}s" repeatCount="indefinite"/>` : "";
     inner += `<path d="M${x.toFixed(0)} ${y.toFixed(0)} q ${w / 2} -6 ${w} 0" stroke="${c.hi}" stroke-width="2" fill="none" opacity=".2">${anim}</path>`;
   }
-  if (flood){
-    for (let i = 0; i < 22; i++){
+  if (silt > 0){
+    for (let i = 0; i < Math.round(22 * silt); i++){
       const x = r() * reach, y = level + 12 + r() * 90;
       if (y < groundY(x)) inner += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(1 + r() * 2).toFixed(1)}" ry="1" fill="${c.hi}" opacity=".35"/>`;
     }
@@ -126,9 +139,9 @@ function waterFront(level, kind, reach){
 }
 
 /* Wasser als zwei Ebenen (hinter und vor dem Gelände); app.js zeichnet sie beim Steigen/Fallen für Zwischenstände neu */
-export function waterLayers(level, kind = "nil", barrier = null){
+export function waterLayers(level, kind = "nil", barrier = null, mix = null){
   const reach = waterReach(level, barrier);
-  return { back: waterBack(level, kind, reach), front: waterFront(level, kind, reach) };
+  return { back: waterBack(level, kind, reach, mix), front: waterFront(level, kind, reach, mix) };
 }
 
 /* Licht der Tageszeit über allem Gezeichneten (außer Beschriftungen) */
@@ -158,8 +171,7 @@ export function stonePos(i){
   return { x, y: groundY(x + 2) };
 }
 export function stoneSVG(x, y, state = "steht"){
-  if (state === "liegt") return `<path d="M${x - 4} ${y} L ${x - 4} ${y - 6} L ${x + 9} ${y - 6} L ${x + 10} ${y} Z" fill="${C.stone}" stroke="${C.ink}" stroke-width="1.4"/>`;
-  return `<path d="M${x - 5} ${y} L ${x - 4} ${y - 12} L ${x + 4} ${y - 12} L ${x + 5} ${y} Z" fill="${C.stone}" stroke="${C.ink}" stroke-width="1.4"/>`;
+  return state === "liegt" ? A.sprite("grenzstein-liegt", x, y, 1, 0.6) : A.sprite("grenzstein", x, y);
 }
 
 /* Getreide neigt sich im Wind: Scherung um die Bodenlinie y */
@@ -173,9 +185,15 @@ function field(i, st, seed, level){
   const F = [G.f1, G.f2, G.f3][i];
   const { x0, x1 } = fieldRange(i);
   if (!st) return "";
-  if (F.y > level) st = { ...st, soil: "schlamm", plants: st.plants && st.plants !== "saat" ? st.plants : null };
+  const flooded = F.y > level;
+  if (flooded) st = { ...st, plants: st.plants && st.plants !== "saat" ? st.plants : null };
   let s = "";
-  s += A.fieldSoil(st.plants === "saat" ? "gesaet" : st.soil || "trocken", x0, x1, F.y, seed + 4);
+  // Boden: nass/schlammig, sobald das Wasser das Feld erreicht. Beide Fassungen liegen bereit, damit app.js
+  // beim Steigen des Wassers genau im richtigen Moment umschalten kann (data-fy = Höhe der Feldkante).
+  const dry = st.plants === "saat" ? "gesaet" : st.soil || "trocken";
+  if (dry === "schlamm") s += A.fieldSoil("schlamm", x0, x1, F.y, seed + 4);
+  else s += `<g class="soil-wet" data-fy="${F.y}"${flooded ? "" : ' visibility="hidden"'}>${A.fieldSoil("schlamm", x0, x1, F.y, seed + 4)}</g>` +
+    `<g class="soil-dry" data-fy="${F.y}"${flooded ? ' visibility="hidden"' : ""}>${A.fieldSoil(dry, x0, x1, F.y, seed + 4)}</g>`;
   if (st.plants && st.plants !== "saat"){
     // hintere Reihe etwas höher und kleiner (Tiefe), vordere Reihe an der Kante; beide wiegen im Wind
     const back = A.fieldPlants(st.plants, x0 + 5, x1 - 2, F.y - 1 - BAND * 0.6, seed + 2, 1.05);
@@ -222,7 +240,7 @@ export function scene(st = {}){
   const labels = new Set(st.labels || []);
   const site = G.site.y;
   let s = `<svg class="scene" viewBox="0 ${VIEW.y} ${W} ${VIEW.h}" role="img" aria-label="${st.alt || "Querschnitt durch das Niltal"}" data-level="${lvl}" data-kind="${kind}" data-barrier="${barrier ? barrier.x0 + "," + barrier.top : ""}" xmlns="http://www.w3.org/2000/svg">`;
-  s += `<defs>${A.skyDefs()}</defs>`;
+  s += `<defs>${A.skyDefs()}<clipPath id="clipAbove"><path d="${airPath}"/></clipPath></defs>`;
   s += background(sky);
   s += `<g class="wb">${wl.back}</g>`;
   s += ground();
@@ -248,19 +266,22 @@ export function scene(st = {}){
   if (st.hut || st.hutRuined) s += big(A.fieldHut({ x: 752, y: G.f3.y, ruined: !!st.hutRuined }), 752, G.f3.y);
   if (st.village){
     const v = st.village, k = v.stage ?? 1;
+    // Das linke Haus steht etwas weiter hinten auf dem Hofplatz (Tiefe), damit sich die Häuser nicht durchdringen
+    const back = site - 10;
     if (k >= 1){
-      s += big(A.house({ x: 842, y: site, w: 56, h: 42, door: "left", seed: 5 }), 842, site);
+      s += big(A.house({ x: 836, y: back, w: 56, h: 42, door: "left", seed: 5 }), 836, back, 1.2);
       s += big(A.house({ x: 908, y: site, w: 62, h: 46, seed: 6 }), 908, site);
       s += big(A.storeYard({ x: 994, y: site, fill: v.fill ?? 0.6 }), 994, site, 0.92);
     } else {
-      s += big(A.house({ x: 842, y: site, w: 56, h: Math.max(10, 42 * k), door: "left", roof: false, seed: 5 }), 842, site);
+      s += big(A.house({ x: 836, y: back, w: 56, h: Math.max(10, 42 * k), door: "left", roof: false, seed: 5 }), 836, back, 1.2);
       s += big(A.house({ x: 908, y: site, w: 62, h: 46, seed: 6 }), 908, site);
       if (k > 0.3) s += big(A.granary({ x: 1050, y: site, w: 44, h: 60 * k, fill: 0, ladder: false }), 1050, site);
     }
     if (dike){
       const dk = v.dikeK ?? k;
       const top = dk >= 1 ? dike.top : G.f3.y - (G.f3.y - dike.top) * dk;
-      s += A.dike({ x0: dike.x0 - 26, x1: dike.x1 + 12, y: G.f3.y + 2, top });
+      // nur über dem Boden sichtbar: der Fuß steckt im Hang zum Hofplatz
+      s += `<g clip-path="url(#clipAbove)">${A.dike({ x0: dike.x0 - 26, x1: dike.x1 + 12, y: G.f3.y + 2, top })}</g>`;
     }
   }
   // Felder

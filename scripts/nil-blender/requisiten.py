@@ -323,37 +323,59 @@ def mauer(w=150, h=18):
 
 
 def deich(w=82, h=70, depth=180):
-    """Erddamm mit Ziegelkrone, über die ganze Tiefe der Geländescheibe. Ursprung = linker Fuß."""
-    soil = M("Damm", "#b98d5c", noise=("#a67c51", "#c99c69"), bump=0.8, scale=0.12)
-    tw = w * 0.32
+    """Erddamm im Querschnitt: vorn die gestampften Erdschichten (wie die Schnittfläche des Geländes),
+    Hänge und Krone laufen in die Tiefe, mit Gras und Schilfbündeln. Ursprung = linker Fuß."""
+    from gelaende import strata_material
+    cut = strata_material("Dammschnitt", ["#b08356", "#c79a69", "#9c7248", "#cfa676", "#a97f54"], scale=0.035, distort=2.5)
+    slope = M("Damm", "#8d8a4c", noise=("#6f7a3a", "#a59a5c"), bump=0.9, scale=0.2)
+    crown = M("Krone", "#b99467", noise=("#a67c51", "#c9a271"), bump=0.6, scale=0.25)
+    tw = w * 0.30
     cx = w / 2
-    prof = [(0, 0), (cx - tw / 2, h), (cx + tw / 2, h), (w, 0)]
-    verts = [(x, 0, z) for x, z in prof] + [(x, depth, z) for x, z in prof]
-    faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)]
-    ob = mesh("Damm", verts, faces, soil)
-    md = ob.modifiers.new("teilen", "SUBSURF")
-    md.subdivision_type = "SIMPLE"
-    md.levels = md.render_levels = 4
-    tex = bpy.data.textures.new("Erde", "CLOUDS")
-    tex.noise_scale = 12
-    d = ob.modifiers.new("Erde", "DISPLACE")
-    d.texture = tex
-    d.strength = 2.2
-    brick = brick_mat("Krone", "#cf9f66", "#c08d55")
-    box(cx - tw / 2 - 2, cx + tw / 2 + 2, -1, 6, h - 0.5, h + 6, brick, bevel=0.6)
-    box(cx - tw / 2 - 1, cx + tw / 2 + 1, 6, depth, h - 0.5, h + 3, M("Krone oben", "#c9a271", bump=0.5, scale=0.2))
-    reed = M("Schilf", "#c9b06a", noise=("#9c8443", "#d8c27a"), scale=0.5)
+    # runde Schultern statt scharfer Kanten: Profil als glatte Kurve (Ursprung = linker Fuß)
+    def zf(x):
+        u = min(1.0, abs(x - cx) / (w / 2))          # 0 Mitte … 1 Fuß
+        lin = min(1.0, (1 - u) / 0.62)               # Trapez, Krone = innere 38 %
+        return h * (0.45 * lin + 0.55 * lin * lin * (3 - 2 * lin))
+    xs = [w * i / 32 for i in range(33)]
+    prof = [(x, zf(x)) for x in xs]
+    prof[0], prof[-1] = (0, 0), (w, 0)
+    # Schnittfläche vorn als Streifen (konkav-sicher)
+    verts, faces = [], []
+    for i, (x, z) in enumerate(prof):
+        verts += [(x, -0.5, 0), (x, -0.5, z)]
+        if i:
+            a = 2 * (i - 1)
+            faces.append((a, a + 2, a + 3, a + 1))
+    mesh("Schnitt", verts, faces, cut)
+    # Oberfläche in die Tiefe: Gras an den Hängen, Krone als Weg
+    n = 12
+    for i in range(len(prof) - 1):
+        (x0, z0), (x1, z1) = prof[i], prof[i + 1]
+        m = crown if abs((x0 + x1) / 2 - cx) < tw / 2 else slope
+        verts, faces = [], []
+        for j in range(n + 1):
+            y = depth * j / n
+            verts += [(x0, y, z0), (x1, y, z1)]
+            if j:
+                a = 2 * (j - 1)
+                faces.append((a, a + 1, a + 3, a + 2))
+        mesh("Hang", verts, faces, m)
     r = rng(9)
-    for i in range(6):
-        t = 0.12 + i * 0.15
-        px, pz = (cx - tw / 2) * t, h * t
+    reed = M("Schilf", "#c9b06a", noise=("#9c8443", "#d8c27a"), scale=0.5)
+    for i in range(7):
+        t = 0.1 + i * 0.13
+        px = (cx - tw / 2) * t
+        pz = zf(px)
         for k in range(5):
-            cyl((px + r.uniform(-2, 2), -1, pz - 2), (px + 6 + r.uniform(-2, 2), -2, pz + 8 + r.uniform(-2, 2)), 1.3, 0.8, reed, n=5)
-    grass = M("Gras", "#8a8f45")
-    for i in range(30):
-        x = r.uniform(cx + tw / 2 + 2, w - 4)
-        z = h * (w - x) / (w - cx - tw / 2)
-        cyl((x, r.uniform(0, 4), z - 1), (x + r.uniform(-3, 3), r.uniform(0, 4), z + r.uniform(4, 9)), 0.8, 0.1, grass, n=4)
+            y = r.uniform(2, 40)
+            cyl((px + r.uniform(-2, 2), y, pz - 2), (px + 6 + r.uniform(-2, 2), y, pz + 8 + r.uniform(-2, 2)), 1.3, 0.8, reed, n=5)
+    grass = M("Gras", "#7f8f3f")
+    for i in range(70):
+        side = r.random() < 0.5
+        x = r.uniform(cx + tw / 2 + 1, w - 3) if side else r.uniform(4, cx - tw / 2 - 1)
+        z = zf(x)
+        y = r.uniform(2, depth - 4)
+        cyl((x, y, z - 1), (x + r.uniform(-3, 3), y, z + r.uniform(4, 8)), 0.8, 0.1, grass, n=4)
 
 
 def erdwall(w=30, h=25, depth=180):
@@ -408,6 +430,245 @@ def nilmesser(h=320, w=22):
     box(-w / 2 - 3, w / 2 + 3, -3, D + 3, 0, 6, stone, bevel=0.8)
 
 
+# ---------- Tiere und Geräte ----------
+
+def bezier(p0, p1, p2, n=10):
+    return [tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(p0, p1, p2))
+            for t in [i / n for i in range(n + 1)]]
+
+
+def tube(pts, r0, r1, mat, n=10):
+    """Rohr entlang einer Punktfolge (Hörner, Schwanz), Radius von r0 nach r1."""
+    for i in range(len(pts) - 1):
+        t0, t1 = i / (len(pts) - 1), (i + 1) / (len(pts) - 1)
+        cyl(pts[i], pts[i + 1], r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, mat, n=max(n, 14))
+        if 0 < i:
+            sphere(pts[i], r0 + (r1 - r0) * t0, mat, sub=3)
+
+
+def fell_mat(body, spots):
+    """Kurzes Fell; mit spots große helle Flecken (Rauschen mit harter Schwelle)."""
+    m = M("Fell", body, rough=0.7, noise=(shade(body, -0.08), shade(body, 0.06)), bump=0.15, scale=0.12)
+    if not spots:
+        return m
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    base = b.inputs["Base Color"].links[0].from_socket
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 0.045
+    nz.inputs["Detail"].default_value = 3
+    nz.inputs["Roughness"].default_value = 0.4
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "EASE"
+    e0, e1 = ramp.color_ramp.elements
+    e0.position, e1.position = 0.56, 0.6
+    e0.color, e1.color = (0, 0, 0, 1), (1, 1, 1, 1)
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(ramp.outputs["Color"], mix.inputs["Factor"])
+    nt.links.new(base, mix.inputs[6])
+    mix.inputs[7].default_value = (*hex_rgb("#f1e6d0"), 1)
+    nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+    return m
+
+
+def shade(hx, amt):
+    n = int(hx[1:], 16)
+    r, g, b = n >> 16, (n >> 8) & 255, n & 255
+    t, p = (0 if amt < 0 else 255), abs(amt)
+    r, g, b = (round((t - c) * p + c) for c in (r, g, b))
+    return "#%02x%02x%02x" % (r, g, b)
+
+
+def rind(dark=False):
+    """Ägyptisches Langhornrind, Blick nach rechts; Ursprung = Boden unter der Körpermitte (wie ox() in assets.js)."""
+    body = "#8d5330" if dark else "#b06d3f"
+    fell = fell_mat(body, not dark)
+    plain = M("Fell2", body, rough=0.7, noise=(shade(body, -0.08), shade(body, 0.06)), bump=0.15, scale=0.12)
+    legm = M("Beine", shade(body, -0.12), rough=0.7)
+    legb = M("Beine hinten", shade(body, -0.2), rough=0.7)
+    hoof = M("Huf", "#2b1d14", rough=0.5)
+    horn = M("Horn", "#efe3c8", rough=0.45, noise=("#d9c9a6", "#f6eedb"), scale=0.3)
+    dk = M("Dunkel", "#1c1410", rough=0.4, spec=0.5)
+    # Rumpf: Hinterteil, Bauch, Widerrist
+    sphere((-2, 0, 41), 1, fell, sx=46, sy=13, sz=15, sub=4)
+    sphere((-32, 0, 43), 1, fell, sx=15, sy=12.5, sz=14, sub=3)
+    sphere((28, 0, 45), 1, fell, sx=17, sy=12.5, sz=14, sub=3)
+    # Hals und Kopf
+    cyl((32, 0, 45), (52, 0, 50), 10, 7.5, plain, n=16)
+    cyl((50, 0, 53), (66, 0, 35), 7.5, 4.8, plain, n=16)
+    sphere((66, 0, 34), 1, plain, sx=5.5, sy=5, sz=4.2, sub=3)
+    sphere((70.5, -2.2, 34.5), 0.9, dk, sub=1)                         # Nüster
+    sphere((57.5, -6.0, 48.2), 1.5, dk, sub=2)                         # Auge
+    sphere((48.5, -6.5, 55), 1, M("Ohr", shade(body, -0.15), rough=0.7), sx=4.5, sy=1.4, sz=2.4, sub=2)
+    sphere((40, 0, 33), 1, plain, sx=9, sy=7, sz=6, sub=2)            # Wamme
+    # Leierhörner (vorderes und hinteres)
+    tube(bezier((54, -3, 57), (47, -4, 68), (54, -4, 75), 16) + bezier((54, -4, 75), (57, -4, 78), (60, -4, 77), 4)[1:], 2.3, 0.7, horn)
+    tube(bezier((57, 3, 57), (64, 4, 65), (61, 4, 73), 16) + bezier((61, 4, 73), (61, 4, 77), (65, 4, 78), 4)[1:], 2.3, 0.7, horn)
+    # Beine: (x oben, Winkel, Tiefe, Material) – Winkel wie in assets.js (+ = nach vorn)
+    def leg(lx, ang, y, m):
+        a = math.radians(ang)
+        top = Vector((lx, y, 32))
+        knee = top + Vector((math.sin(a) * 15, 0, -math.cos(a) * 15))
+        b2 = math.radians(-ang * 0.4)
+        hf = knee + Vector((math.sin(b2) * 15, 0, -math.cos(b2) * 15))
+        cyl(top + Vector((0, 0, 6)), knee, 5.0, 3.4, m, n=12)
+        sphere(tuple(knee), 3.4, m, sub=2)
+        cyl(knee, hf + Vector((0, 0, 2)), 3.2, 2.6, m, n=12)
+        sphere((hf.x + 0.6, y, 1.8), 1, hoof, sx=4.2, sy=3.2, sz=2.2, sub=2)
+    leg(-30, -10, 7, legb)
+    leg(30, 8, 7, legb)
+    leg(-22, -14, -7, legm)
+    leg(38, 10, -7, legm)
+    # Schwanz mit Quaste
+    tube(bezier((-46, 0, 44), (-54, -2, 32), (-52, -3, 18), 8), 1.6, 1.0, plain, n=8)
+    sphere((-51.5, -3, 15.5), 1, dk, sx=2.6, sy=2.2, sz=4, sub=2)
+
+
+def schaduf_gestell(high=125):
+    """Sockel aus Lehmziegeln, Pfosten mit Gabel; Ursprung = Boden unter dem Pfosten."""
+    br = brick_mat("Sockel")
+    wood = M("Holz", "#8a5a32", noise=("#6e4626", "#9c6a3c"), bump=0.5, scale=0.25)
+    dark = M("Holz dunkel", "#5c3a1e", rough=0.8)
+    verts = [(-12, -8, 0), (12, -8, 0), (12, 8, 0), (-12, 8, 0), (-9, -6, 26), (9, -6, 26), (9, 6, 26), (-9, 6, 26)]
+    faces = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (0, 3, 2, 1)]
+    mesh("Sockel", verts, faces, br).modifiers.new("Fase", "BEVEL").width = 0.8
+    cyl((0, 0, 24), (0, 0, high - 2), 3.4, 2.8, wood, n=10)
+    tube(bezier((-6, 0, high + 6), (-1, 0, high - 2), (0, 0, high - 2), 4), 1.8, 1.8, dark, n=8)
+    tube(bezier((6, 0, high + 6), (1, 0, high - 2), (0, 0, high - 2), 4), 1.8, 1.8, dark, n=8)
+    cyl((0, -5, high), (0, 5, high), 2.6, 2.6, dark, n=12)                       # Achse
+
+
+def schaduf_balken(reach=92, tail=40):
+    """Waagrechter Balken, Drehpunkt im Ursprung, Spitze links bei -reach, Gegengewicht rechts."""
+    wood = M("Holz", "#8a5a32", noise=("#6e4626", "#9c6a3c"), bump=0.5, scale=0.25)
+    lehm = M("Lehmklumpen", "#94693f", noise=("#7a5532", "#a87b4f"), bump=1.0, scale=0.3)
+    cyl((-reach, 0, 0), (tail + 2, 0, 0), 1.8, 2.6, wood, n=10)
+    sphere((tail + 6, 0, -2), 1, lehm, sx=10, sy=8, sz=11, sub=3)
+    tex = bpy.data.textures.new("Klumpen", "CLOUDS")
+    tex.noise_scale = 4
+    ob = bpy.context.object
+    d = ob.modifiers.new("Klumpen", "DISPLACE")
+    d.texture = tex
+    d.strength = 2.2
+    cyl((tail - 2, 0, 3), (tail + 4, 0, 9), 0.9, 0.9, M("Strick", "#a67c1c"), n=6)
+
+
+def eimer():
+    """Holzeimer, Ursprung = Mitte des Randes (dort hängt das Seil)."""
+    wood = M("Eimerholz", "#8a5a32", noise=("#6e4626", "#9c6a3c"), bump=0.4, scale=0.3)
+    revolve([(0.1, -13), (4, -12.6), (6.2, -8), (7, -2), (7.2, 0), (6.4, 0.2), (6.2, -1.5)], wood, n=24)
+    tube(bezier((-7, 0, 0), (0, 0, 7), (7, 0, 0), 8), 0.5, 0.5, M("Henkel", "#a67c1c"), n=6)
+
+
+def trog():
+    """Trog aus Lehm an der Uferkante, Ursprung = linke untere Ecke."""
+    br = M("Trog", "#e2b77f", noise=("#cf9f66", "#ecc794"), bump=0.6, scale=0.25)
+    verts = [(0, -6, 11), (20, -6, 11), (18, -6, 1), (2, -6, 1), (0, 6, 11), (20, 6, 11), (18, 6, 1), (2, 6, 1)]
+    faces = [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)]
+    ob = mesh("Trog", verts, faces, br)
+    ob.modifiers.new("Fase", "BEVEL").width = 1.2
+    box(2.5, 17.5, -4, 4, 8, 10.8, M("Innen", "#8f6a45"))
+
+
+# ---------- Kleinteile der Berufe ----------
+
+def flecht_mat(name="Schilfgeflecht"):
+    """Geflecht: waagrechte Wülste mit leichtem Versatz."""
+    m = M(name, "#c9b06a", noise=("#9c8443", "#d8c27a"), scale=0.4, bump=0.0)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wv = nt.nodes.new("ShaderNodeTexWave")
+    wv.bands_direction = "Z"
+    wv.inputs["Scale"].default_value = 0.22
+    wv.inputs["Distortion"].default_value = 0.8
+    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
+    bp = nt.nodes.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value = 0.8
+    nt.links.new(wv.outputs["Fac"], bp.inputs["Height"])
+    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
+def grenzstein(liegt=False):
+    """Grenzstein mit eingeritztem Zeichen; Ursprung = Boden, Mitte (liegend: linkes Ende bei -4)."""
+    st = M("Kalkstein", "#cbbfa6", noise=("#b5a88d", "#ddd2bb"), bump=0.8, scale=0.3)
+    cut = M("Ritzung", "#7d7262")
+    verts = [(-5, -3, 0), (5, -3, 0), (5, 3, 0), (-5, 3, 0), (-4, -2.5, 12), (4, -2.5, 12), (4, 2.5, 12), (-4, 2.5, 12)]
+    faces = [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (0, 3, 2, 1)]
+    ob = mesh("Stein", verts, faces, st)
+    md = ob.modifiers.new("Fase", "BEVEL")
+    md.width = 1.2
+    md.segments = 3
+    box(-0.5, 0.5, -3.1, -2.6, 4, 9.5, cut)
+    box(-2.2, 2.2, -3.1, -2.6, 7.2, 8.0, cut)
+    if liegt:
+        for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+            o.rotation_euler = (0, math.radians(-90), 0)
+            o.location = (8, 0, 5)
+        bpy.context.view_layer.update()
+
+
+def topf():
+    """Tonkrug; Ursprung = Boden, Mitte."""
+    ton = M("Ton", "#cf9f66", noise=("#b7864f", "#dcb07a"), bump=0.2, scale=0.4, spec=0.2)
+    revolve([(0.1, 0), (4.5, 0), (6.4, 3), (7.0, 7), (5.6, 11.5), (4.2, 13), (4.6, 14), (5.0, 14.4), (4.0, 14.6), (3.6, 13.2)], ton, n=32)
+    for z in (6.2, 8.4):
+        revolve([(7.0 - abs(z - 7) * 0.25, z - 0.35), (7.15 - abs(z - 7) * 0.25, z), (7.0 - abs(z - 7) * 0.25, z + 0.35)], M("Rille", "#a97a45"), n=32)
+
+
+def toepferscheibe():
+    """Langsam gedrehte Töpferscheibe mit Krug darauf; Ursprung = Boden, Mitte."""
+    wood = M("Holz", "#8a5a32", noise=("#6e4626", "#9c6a3c"), bump=0.5, scale=0.25)
+    dark = M("Holz dunkel", "#5c3a1e", rough=0.7)
+    revolve([(8, 0), (7, 2), (4.5, 6), (4, 15), (4.2, 16)], wood, n=24)
+    revolve([(0.1, 15.6), (13.5, 15.6), (14, 16.6), (13.5, 17.8), (0.1, 17.8)], dark, n=40)
+    ton = M("Ton nass", "#b98652", noise=("#a5733f", "#c99662"), bump=0.15, scale=0.4, spec=0.35)
+    revolve([(0.1, 17.8), (5, 17.8), (6.6, 21), (7.2, 26), (5.8, 31), (4.6, 34), (5.0, 35.2), (4.0, 35.4), (3.6, 33.5)], ton, n=32)
+
+
+def webrahmen():
+    """Senkrechter Webrahmen mit Kettfäden und halbfertigem Leinen; Ursprung = Fuß des linken Pfostens."""
+    wood = M("Holz", "#8a5a32", noise=("#6e4626", "#9c6a3c"), bump=0.5, scale=0.25)
+    dark = M("Holz dunkel", "#5c3a1e", rough=0.7)
+    from figuren import linen_mat
+    cyl((0, 0, 0), (0, 0, 63), 1.9, 1.7, dark, n=10)
+    cyl((40, 0, 0), (40, 0, 63), 1.9, 1.7, dark, n=10)
+    cyl((-4, -1, 60), (44, -1, 60), 1.9, 1.9, wood, n=10)
+    cyl((-2, -1, 4), (42, -1, 4), 1.9, 1.9, wood, n=10)
+    faden = M("Faden", "#e6d8b8", rough=0.8)
+    for i in range(9):
+        x = 3.5 + i * 4.1
+        cyl((x, -0.6, 5), (x, -0.6, 59), 0.35, 0.35, faden, n=5)
+    lin = linen_mat()
+    verts = [(2, -1.4, 6), (38, -1.4, 6), (38, -1.4, 40), (2, -1.4, 40)]
+    ob = mesh("Leinen", verts, [(0, 1, 2, 3)], lin)
+    sol = ob.modifiers.new("Dicke", "SOLIDIFY")
+    sol.thickness = 0.8
+    cyl((1, -2.2, 40.5), (39, -2.2, 40.5), 0.9, 0.9, wood, n=8)       # Schlagholz
+
+
+def kornsack(voll=True):
+    """Leinensack mit Korn; Ursprung = Boden, Mitte."""
+    lin = M("Sackleinen", "#dccdab", noise=("#c9b892", "#e6d9bb"), bump=0.4, scale=0.5)
+    prof = [(0.1, 0), (9, 0.3), (12.6, 4), (13.2, 9), (12, 15), (9, 19.5), (6.4, 22), (6.8, 24), (7.6, 26), (7.0, 26.3)]
+    revolve(prof, lin, n=36).scale = (1, 0.8, 1)
+    revolve([(6.7, 21.4), (7.2, 22.2), (6.7, 23)], M("Schnur", "#a67c1c"), n=24).scale = (1, 0.8, 1)
+    if voll:
+        korn = M("Korn", "#d9aa3c", noise=("#b88c2a", "#efc85c"), bump=1.2, scale=1.4)
+        sphere((0, 0, 25.6), 1, korn, sx=6.6, sy=5.2, sz=3.2, sub=3)
+
+
+def korb():
+    """Geflochtener Korb (Trockenzeit); Ursprung = Boden, Mitte."""
+    m = flecht_mat()
+    revolve([(0.1, 0), (7, 0), (8.3, 6), (9.2, 11.6), (8.6, 12.2), (8.0, 11.4), (7.2, 6), (6.2, 1.4), (0.1, 1.4)], m, n=36).scale = (1, 0.75, 1)
+
+
 SPRITES = {
     "palme": lambda: palme(True, 1),
     "palme-ohne": lambda: palme(False, 2),
@@ -425,6 +686,20 @@ SPRITES = {
     "huette": lambda: huette(False),
     "huette-ruine": lambda: huette(True),
     "nilmesser": nilmesser,
+    "rind": lambda: rind(False),
+    "rind-dunkel": lambda: rind(True),
+    "schaduf-gestell": schaduf_gestell,
+    "schaduf-balken": schaduf_balken,
+    "eimer": eimer,
+    "trog": trog,
+    "grenzstein": grenzstein,
+    "grenzstein-liegt": lambda: grenzstein(True),
+    "topf": topf,
+    "toepferscheibe": toepferscheibe,
+    "webrahmen": webrahmen,
+    "kornsack": kornsack,
+    "kornsack-leer": lambda: kornsack(False),
+    "korb": korb,
 }
 
 

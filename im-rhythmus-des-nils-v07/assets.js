@@ -91,8 +91,6 @@ export function hands(pose){
 /* person({ x, y, pose, n (Nummer: Hautton/Schärpe), scale, flip, kind }) – y = Boden unter den Füßen */
 export function person({ x = 0, y = 0, pose = "stehen", n = 0, scale = 1, flip = false, kind = false, sash = true } = {}){
   const P = typeof pose === "string" ? POSES[pose] : pose;
-  const skin = C.skin[n % C.skin.length];
-  const skinBack = shade(skin, -0.14);
   const TH = 18, SH = 17, TOR = 24, UA = 13, LA = 13;
   const legPts = L => { const k = dir(TH, L[0]); const a = add(k, dir(SH, L[1])); return [[0, 0], k, a]; };
   const lb = legPts(P.legB), lf = legPts(P.legF);
@@ -101,59 +99,28 @@ export function person({ x = 0, y = 0, pose = "stehen", n = 0, scale = 1, flip =
   const mv = p => add(hip, p);
   const legB = lb.map(mv), legF = lf.map(mv);
   const shoulder = add(hip, [Math.sin(P.lean * R) * TOR, -Math.cos(P.lean * R) * TOR]);
-  const neck = add(shoulder, [Math.sin(P.lean * R) * 4, -Math.cos(P.lean * R) * 4]);
   const head = add(shoulder, [Math.sin(P.lean * R) * 11, -Math.cos(P.lean * R) * 11]);
   const arm = A => { const e = add(shoulder, dir(UA, A[0])); return [shoulder, e, add(e, dir(LA, A[1]))]; };
   const aB = arm(P.armB), aF = arm(P.armF);
-  const foot = leg => { const a = leg[2]; return [...leg, add(a, [6, 0])]; };
 
-  let s = "";
-  s += limb(aB, skinBack, 5);
-  s += `<circle cx="${f(aB[2][0])}" cy="${f(aB[2][1])}" r="3" fill="${skinBack}" ${stroke(1.4)}/>`;
-  s += limb(foot(legB), skinBack, 6);
-  // vorderes Bein vor dem Schurz zeichnen, damit Schurz und Gürtel darüber liegen
-  s += limb(foot(legF), skin, 6);
-  // Rumpf mit Leinengewand
-  s += limb([hip, shoulder], C.linen, 14);
-  // Rock / Schurz
+  // Gliederpuppe aus Blender-Teilen (img/fig-*): jedes Teil am Gelenk angesetzt und gedreht
+  const h = n % C.skin.length;
+  const part = (name, p, deg) => `<g transform="translate(${f(p[0])} ${f(p[1])}) rotate(${f(deg)})">${sprite(name, 0, 0)}</g>`;
+  const limbs = (pre, pts, ang, tone) => part(`fig-${pre[0]}-${tone}`, pts[0], -ang[0]) + part(`fig-${pre[1]}-${tone}`, pts[1], -ang[1]);
   const sk = ((P.legB[0] + P.legF[0]) / 2) * (P.sit ? 0.6 : 0.8);
-  const len = P.sit ? 15 : 19;
-  const w0 = 7.5, w1 = P.sit ? 9 : 11.5;
-  const hem = add(hip, dir(len, sk));
   const px = [Math.cos(P.lean * R), Math.sin(P.lean * R)];
-  const skirt = [
-    add(hip, [-px[0] * w0, -px[1] * w0]), add(hip, [px[0] * w0, px[1] * w0]),
-    add(hem, [Math.cos(sk * R) * w1, -Math.sin(sk * R) * w1]), add(hem, [-Math.cos(sk * R) * w1, Math.sin(sk * R) * w1])
-  ];
-  s += `<path d="M${skirt.map(pt).join(" L")} Z" fill="${C.linen}" ${stroke(1.6)}/>`;
-  s += `<path d="M${pt(add(hem, [-Math.cos(sk * R) * (w1 - 3), Math.sin(sk * R) * (w1 - 3)]))} L${pt(add(hip, [0, 3]))}" stroke="${C.linenShade}" stroke-width="1.4" fill="none"/>`;
-  if (sash) s += `<path d="M${pt(add(hip, [-px[0] * 6.5, -px[1] * 6.5 - 1]))} L${pt(add(hip, [px[0] * 6.5, px[1] * 6.5 - 1]))}" stroke="${C.sash[n % C.sash.length]}" stroke-width="4" stroke-linecap="round"/>`;
-  // Hals + Kopf
-  s += limb([shoulder, neck], skin, 5);
-  s += headSVG(head, P.lean, skin, n);
-  // vorderer Arm
-  s += limb(aF, skin, 5);
-  s += `<circle cx="${f(aF[2][0])}" cy="${f(aF[2][1])}" r="3" fill="${skin}" ${stroke(1.4)}/>`;
+  let s = "";
+  s += limbs(["oa", "ua"], aB, P.armB, h + "b");
+  s += limbs(["os", "us"], legB, P.legB, h + "b");
+  s += limbs(["os", "us"], legF, P.legF, h);
+  s += part("fig-rumpf", hip, P.lean);
+  s += part(P.sit ? "fig-rock-sitz" : "fig-rock", hip, -sk);
+  if (sash) s += `<path d="M${pt(add(hip, [-px[0] * 6.5, -px[1] * 6.5 - 1]))} L${pt(add(hip, [px[0] * 6.5, px[1] * 6.5 - 1]))}" stroke="${C.ink}" stroke-width="5.6" stroke-linecap="round"/><path d="M${pt(add(hip, [-px[0] * 6.5, -px[1] * 6.5 - 1]))} L${pt(add(hip, [px[0] * 6.5, px[1] * 6.5 - 1]))}" stroke="${C.sash[n % C.sash.length]}" stroke-width="3.6" stroke-linecap="round"/>`;
+  s += part(`fig-kopf-${h}`, head, P.lean * 0.35);
+  s += limbs(["oa", "ua"], aF, P.armF, h);
   if (P.prop) s += prop(P.prop, aF, aB, head, P);
   const sc = (kind ? 0.78 : 1) * scale;
   return `<g transform="translate(${f(x)} ${f(y)}) scale(${flip ? -sc : sc} ${sc})">${s}</g>`;
-}
-
-function headSVG(c, lean, skin, n){
-  const [x, y] = c;
-  const r = 7.6;
-  const t = lean * 0.35;
-  const short = n % 3 === 1;
-  const hair = short
-    ? `<path d="M${f(x + 5)} ${f(y - 6.5)} A ${r + 0.6} ${r + 0.6} 0 0 0 ${f(x - 7.6)} ${f(y + 1.5)} L ${f(x - 6.6)} ${f(y + 3.5)} Q ${f(x - 2)} ${f(y - 1)} ${f(x + 1.5)} ${f(y - 3.6)} Q ${f(x + 4)} ${f(y - 4.2)} ${f(x + 5)} ${f(y - 6.5)} Z" fill="${C.hair}"/>`
-    : `<path d="M${f(x + 5.5)} ${f(y - 6.2)} A ${r + 1} ${r + 1} 0 1 0 ${f(x - 5)} ${f(y + 8.6)} L ${f(x - 1.5)} ${f(y + 8.4)} L ${f(x - 1)} ${f(y + 1)} Q ${f(x + 2)} ${f(y - 3)} ${f(x + 5.5)} ${f(y - 6.2)} Z" fill="${C.hair}"/>`;
-  return `<g transform="rotate(${f(t)} ${f(x)} ${f(y)})">
-    <circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${skin}" ${stroke(1.6)}/>
-    <path d="M${f(x + 7.2)} ${f(y - 1.5)} L ${f(x + 9.4)} ${f(y + 1.6)} L ${f(x + 7)} ${f(y + 2.2)}" fill="${skin}" ${stroke(1.3)}/>
-    ${hair}
-    <path d="M${f(x + 2.4)} ${f(y - 1.4)} L ${f(x + 5.6)} ${f(y - 1.2)}" stroke="${C.ink}" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="${f(x + 4.2)}" cy="${f(y - 1.3)}" r="0.9" fill="${C.hair}"/>
-  </g>`;
 }
 
 function prop(name, aF, aB, head, P){
@@ -238,33 +205,8 @@ export function shade(hex, amt){
 /* ---------- Rinder und Pflug ---------- */
 
 export function ox({ x = 0, y = 0, scale = 1, dark = false, spots = true } = {}){
-  const body = dark ? C.oxDark : C.ox;
-  const legC = shade(body, -0.12);
-  const leg = (lx, ang, back) => {
-    const top = [lx, -30], knee = add(top, dir(15, ang)), hoof = add(knee, dir(15, -ang * 0.4));
-    return limb([top, knee, hoof], back ? shade(legC, -0.1) : legC, 7) +
-      `<path d="M${f(hoof[0] - 3.5)} ${f(hoof[1])} L ${f(hoof[0] + 4)} ${f(hoof[1])}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
-  };
-  let s = "";
-  s += leg(-30, -10, true) + leg(30, 8, true);
-  s += `<path d="M-46 -40 Q -50 -52 -36 -55 L 20 -57 Q 30 -64 38 -56 Q 46 -52 48 -42 L 46 -30 Q 40 -24 30 -26 L -28 -25 Q -44 -26 -46 -40 Z" fill="${body}" ${stroke(2)}/>`;
-  if (spots){
-    s += `<path d="M-30 -52 Q -18 -56 -12 -46 Q -16 -36 -28 -38 Q -36 -44 -30 -52 Z" fill="${C.oxSpot}" opacity=".9"/>
-          <path d="M6 -44 Q 14 -50 20 -42 Q 16 -33 7 -35 Z" fill="${C.oxSpot}" opacity=".9"/>`;
-  }
-  s += `<path d="M-46 -42 Q -54 -30 -52 -16" fill="none" stroke="${C.ink}" stroke-width="2"/><path d="M-54 -18 Q -52 -11 -49 -17 Z" fill="${C.ink}"/>`;
-  s += leg(-22, -14, false) + leg(38, 10, false);
-  // Kopf
-  s += `<path d="M40 -56 Q 54 -60 62 -50 L 70 -36 Q 72 -30 66 -29 L 60 -30 Q 52 -36 44 -38 Z" fill="${body}" ${stroke(2)}/>`;
-  s += `<path d="M64 -31 Q 69 -31 70 -35" fill="none" stroke="${C.ink}" stroke-width="1.4"/>`;
-  s += `<circle cx="57" cy="-48" r="1.6" fill="${C.ink}"/>`;
-  s += `<path d="M50 -54 Q 44 -60 47 -63 Q 52 -60 53 -55 Z" fill="${shade(body, -0.15)}" ${stroke(1.4)}/>`;
-  // Leierförmige Hörner (etwas kleiner)
-  s += `<g transform="translate(55 -57) scale(.8) translate(-55 57)">`;
-  s += `<path d="M54 -57 Q 46 -70 54 -80 Q 58 -84 62 -82" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>
-        <path d="M54 -57 Q 46 -70 54 -80 Q 58 -84 62 -82" fill="none" stroke="${C.linen}" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M57 -57 Q 66 -68 62 -78 Q 61 -82 66 -84" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>
-        <path d="M57 -57 Q 66 -68 62 -78 Q 61 -82 66 -84" fill="none" stroke="${C.linen}" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  // Blender-Modell: gefleckt (hell) oder einfarbig dunkel
+  const s = sprite(dark || !spots ? "rind-dunkel" : "rind", 0, 0);
   return `<g transform="translate(${f(x)} ${f(y)}) scale(${scale})">${s}</g>`;
 }
 
@@ -458,25 +400,21 @@ export function shaduf({ x = 0, y = 0, t = 0, reach = 92, high = 125, rope = 100
   const bucket = [tip[0], tip[1] + rope];
   const tx = tip[0] + 6;
   let s = "";
-  // Sockel aus Lehmziegeln, Pfosten mit Gabel
-  s += `<path d="M${x - 12} ${y} L ${x - 9} ${y - 26} L ${x + 9} ${y - 26} L ${x + 12} ${y} Z" fill="${C.brick}" ${stroke(1.8)}/>`;
-  s += `<path d="M${x - 9} ${y - 13} L ${x + 9} ${y - 13}" stroke="${C.brickDark}" stroke-width="1.2"/>`;
-  s += `<path d="M${x} ${y - 24} L ${pivot[0]} ${pivot[1] + 2}" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><path d="M${x} ${y - 24} L ${pivot[0]} ${pivot[1] + 2}" stroke="${C.wood}" stroke-width="5" stroke-linecap="round"/>`;
-  s += `<path d="M${pivot[0] - 6} ${pivot[1] - 6} L ${pivot[0]} ${pivot[1] + 2} L ${pivot[0] + 6} ${pivot[1] - 6}" fill="none" stroke="${C.woodDark}" stroke-width="3.4" stroke-linecap="round"/>`;
+  // Sockel, Pfosten und Gabel (Blender)
+  s += sprite("schaduf-gestell", x, y, 1, high / 125);
   // Trog an der Uferkante, Rinne zum Feld
   s += `<path d="M${f(tx + 2)} ${y - 2} L ${x - 14} ${y - 2}" stroke="${pouring ? C.water : C.soilDark}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`;
-  s += `<path d="M${f(tx)} ${y - 11} L ${f(tx + 20)} ${y - 11} L ${f(tx + 18)} ${y - 1} L ${f(tx + 2)} ${y - 1} Z" fill="${C.brickLight}" ${stroke(1.5)}/>`;
+  s += sprite("trog", tx, y);
   if (pouring) s += `<path d="M${f(tx + 3)} ${y - 9} L ${f(tx + 17)} ${y - 9}" stroke="${C.water}" stroke-width="3"/>`;
   if (operator) s += person({ x: tip[0] + 32, y, pose: { lean: 10, legB: [-14, -5], legF: [14, 5], armB: [112, 128], armF: [118, 132] }, n, flip: true });
   // Seil und Eimer
   const tilt = pouring ? -35 : 0;
   s += `<path d="M${pt(tip)} L ${pt(bucket)}" stroke="${C.goldDark}" stroke-width="1.8"/>`;
-  s += `<g transform="rotate(${tilt} ${f(bucket[0])} ${f(bucket[1])})"><path d="M${f(bucket[0] - 7)} ${f(bucket[1])} L ${f(bucket[0] + 7)} ${f(bucket[1])} Q ${f(bucket[0] + 6)} ${f(bucket[1] + 12)} ${f(bucket[0])} ${f(bucket[1] + 13)} Q ${f(bucket[0] - 6)} ${f(bucket[1] + 12)} ${f(bucket[0] - 7)} ${f(bucket[1])} Z" fill="${C.wood}" ${stroke(1.6)}/>
+  s += `<g transform="rotate(${tilt} ${f(bucket[0])} ${f(bucket[1])})">${sprite("eimer", bucket[0], bucket[1])}
     ${t > 0.3 ? `<path d="M${f(bucket[0] - 6)} ${f(bucket[1] + 2)} L ${f(bucket[0] + 6)} ${f(bucket[1] + 2)}" stroke="${C.waterHi}" stroke-width="2.2"/>` : ""}</g>`;
   if (pouring) s += `<path d="M${f(bucket[0] + 7)} ${f(bucket[1] - 1)} Q ${f(bucket[0] + 14)} ${f(bucket[1] + 6)} ${f(tx + 9)} ${y - 10}" fill="none" stroke="${C.water}" stroke-width="3.2" stroke-linecap="round"/>`;
   // Balken mit Gegengewicht (Lehmklumpen)
-  s += `<path d="M${pt(tip)} L ${pt(tail)}" stroke="${C.ink}" stroke-width="6.5" stroke-linecap="round"/><path d="M${pt(tip)} L ${pt(tail)}" stroke="${C.wood}" stroke-width="3.6" stroke-linecap="round"/>`;
-  s += `<path d="M${f(tail[0] - 3)} ${f(tail[1] - 4)} Q ${f(tail[0] + 15)} ${f(tail[1] - 11)} ${f(tail[0] + 14)} ${f(tail[1] + 9)} Q ${f(tail[0] + 4)} ${f(tail[1] + 17)} ${f(tail[0] - 4)} ${f(tail[1] + 7)} Z" fill="${C.soilDark}" ${stroke(1.8)}/>`;
+  s += `<g transform="translate(${f(pivot[0])} ${f(pivot[1])}) rotate(${f(-ang / R)})">${sprite("schaduf-balken", 0, 0, reach / 92, 1)}</g>`;
   s += `<circle cx="${pivot[0]}" cy="${pivot[1]}" r="3" fill="${C.woodDark}" ${stroke(1.2)}/>`;
   return s;
 }
@@ -593,22 +531,13 @@ export function jar(size = 28){
 export function potter({ x = 0, y = 0, n = 2 } = {}){
   return `<path d="M${x - 14} ${y} L ${x - 14} ${y - 15} L ${x + 2} ${y - 15} L ${x + 2} ${y} " fill="none" stroke="${C.woodDark}" stroke-width="3"/>
     ${person({ x: x - 6, y: y - 0, pose: "sitzen", n })}
-    <path d="M${x + 22} ${y} L ${x + 26} ${y - 16} L ${x + 34} ${y - 16} L ${x + 38} ${y} Z" fill="${C.wood}" ${stroke(1.6)}/>
-    <ellipse cx="${x + 30}" cy="${y - 17}" rx="14" ry="3" fill="${C.woodDark}" ${stroke(1.4)}/>
-    <path d="M${x + 24} ${y - 19} Q ${x + 21} ${y - 30} ${x + 26} ${y - 36} L ${x + 34} ${y - 36} Q ${x + 39} ${y - 30} ${x + 36} ${y - 19} Z" fill="${C.brick}" ${stroke(1.6)}/>
-    ${[0, 1, 2].map(i => `<g transform="translate(${x + 48 + i * 15} ${y - 2})"><path d="M-5 -14 L 5 -14 Q 9 -6 6 0 L -6 0 Q -9 -6 -5 -14 Z" fill="${C.brick}" ${stroke(1.3)}/></g>`).join("")}`;
+    ${sprite("toepferscheibe", x + 30, y)}
+    ${[0, 1, 2].map(i => sprite("topf", x + 48 + i * 15, y)).join("")}`;
 }
 
 export function weaver({ x = 0, y = 0, n = 3 } = {}){
-  // senkrechter Webrahmen mit Fäden
-  let threads = "";
-  for (let i = 0; i < 7; i++) threads += `<path d="M${x + 30 + i * 5} ${y - 58} L ${x + 30 + i * 5} ${y - 4}" stroke="${C.linenShade}" stroke-width="1"/>`;
-  return `${person({ x: x + 6, y, pose: "spinnen", n })}
-    <path d="M${x + 26} ${y} L ${x + 26} ${y - 62} M ${x + 66} ${y} L ${x + 66} ${y - 62}" stroke="${C.woodDark}" stroke-width="3.4"/>
-    <path d="M${x + 22} ${y - 60} L ${x + 70} ${y - 60} M ${x + 24} ${y - 4} L ${x + 68} ${y - 4}" stroke="${C.wood}" stroke-width="3.4"/>
-    ${threads}
-    <path d="M${x + 28} ${y - 40} L ${x + 64} ${y - 40} L ${x + 64} ${y - 6} L ${x + 28} ${y - 6} Z" fill="${C.linen}" ${stroke(1.2)}/>
-    <path d="M${x + 28} ${y - 30} L ${x + 64} ${y - 30} M ${x + 28} ${y - 20} L ${x + 64} ${y - 20}" stroke="${C.linenShade}" stroke-width="1"/>`;
+  // senkrechter Webrahmen mit Kettfäden und halbfertigem Leinen (Blender)
+  return `${person({ x: x + 6, y, pose: "spinnen", n })}${sprite("webrahmen", x + 26, y)}`;
 }
 
 /* Landvermesser („Seilspanner“): eine Person spannt das geknotete Messseil von einem Pflock aus.
@@ -629,8 +558,7 @@ export function surveyor({ x = 0, y = 0, n = 4 } = {}){
     ${person({ x, y, pose: "spannen", n })}
     <ellipse cx="${x - 9}" cy="${y - 27}" rx="5.5" ry="7" fill="none" stroke="${C.goldDark}" stroke-width="2.6"/>
     <ellipse cx="${x - 9}" cy="${y - 27}" rx="3" ry="4.2" fill="none" stroke="${C.gold}" stroke-width="1.5"/>
-    <path d="M${px + 8} ${y} L ${px + 10} ${y - 15} L ${px + 20} ${y - 15} L ${px + 22} ${y} Z" fill="${C.stone}" ${stroke(1.5)}/>
-    <path d="M${px + 13} ${y - 10} L ${px + 17} ${y - 10} M ${px + 15} ${y - 12} L ${px + 15} ${y - 6}" stroke="${C.stoneDark}" stroke-width="1.3"/>`;
+    ${sprite("grenzstein", px + 15, y, 1.35, 1.25)}`;
 }
 
 /* Korb mit Ladung, Mittelpunkt (0|0) – wird beim Ziehen mitgeführt */
@@ -672,7 +600,7 @@ export function basketRow({ x = 0, y = 0, n = 0 } = {}){
   let s = "";
   for (let i = 0; i < n; i++){
     const bx = x + (i % 6) * 22, by = y - Math.floor(i / 6) * 16;
-    s += `<path d="M${bx - 9} ${by - 12} L ${bx + 9} ${by - 12} L ${bx + 7} ${by} L ${bx - 7} ${by} Z" fill="${C.reed}" ${stroke(1.3)}/><path d="M${bx - 8} ${by - 6} L ${bx + 8} ${by - 6}" stroke="${C.reedDark}" stroke-width="1.1"/>`;
+    s += sprite("korb", bx, by);
   }
   return s;
 }
@@ -688,8 +616,5 @@ export function copperSickles({ x = 0, y = 0 } = {}){
 }
 
 export function steward({ x = 0, y = 0, n = 5 } = {}){
-  return `${person({ x, y, pose: "messen", n })}
-    <g transform="translate(${x + 36} ${y})"><path d="M-8 -26 L 8 -26 L 6 -22 Q 14 -16 13 -8 Q 12 0 0 0 Q -12 0 -13 -8 Q -14 -16 -6 -22 Z" fill="${C.linenShade}" ${stroke(1.6)}/>
-    <path d="M-7 -26 Q 0 -32 7 -26 Z" fill="${C.gold}" ${stroke(1.2)}/></g>
-    <g transform="translate(${x + 60} ${y})"><path d="M-8 -26 L 8 -26 L 6 -22 Q 14 -16 13 -8 Q 12 0 0 0 Q -12 0 -13 -8 Q -14 -16 -6 -22 Z" fill="${C.linenShade}" ${stroke(1.6)}/></g>`;
+  return `${person({ x, y, pose: "messen", n })}${sprite("kornsack", x + 36, y)}${sprite("kornsack-leer", x + 60, y)}`;
 }

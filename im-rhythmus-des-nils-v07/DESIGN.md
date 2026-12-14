@@ -20,16 +20,31 @@ in 0.6, muss es hier mitgezogen werden (`tests/im-rhythmus-des-nils-v07.test.js`
   Lehmziegelhaus (auch Rohbau und Ruine), Kuppelspeicher aufgeschnitten (Getreide zeichnet weiter das Spiel,
   damit die Füllung stimmt), Dorfspeicher, Deich, Erdwall, Feldhütte, Nilmesser, Dattelpalme, Papyrus.
 - **Wasser:** Oberfläche als Streifen in die Tiefe, durchscheinende Schnittfläche, Wellen, Glitzern, Lichtstreifen;
-  Flut trüb und schlammig. **Steigen und Fallen ist animiert**: Der Pegel wandert vom alten zum neuen Stand,
-  die Felder laufen der Reihe nach voll bzw. werden frei.
+  Flut trüb und schlammig. **Steigen und Fallen ist animiert**: Der Pegel wandert vom alten zum neuen Stand.
+  Wechselt das Wasser dabei von Flut zu Nil (oder umgekehrt), geht die Farbe **allmählich** von trüb zu blau über,
+  und der Schlick in der Flut verschwindet mit (Rob, 14.12.2026).
+- **Felder werden erst nass, wenn das Wasser sie berührt** (Rob, 14.12.2026): Während der Pegel steigt, wechselt
+  jedes Feld erst dann auf Schlamm, wenn die Wasserlinie seine Oberfläche erreicht; beim Fallen tauchen die Felder
+  der Reihe nach als frischer Schlamm auf.
 - **Bewegung:** Palmen und Papyrus wiegen sich, das Getreide neigt sich im Wind, Schleierwolken ziehen, ein
   Ibis-Schwarm fliegt vorbei, Sterne und Sirius funkeln. Alles aus, wenn das iPad „Bewegung reduzieren“ meldet.
 - Licht der Tageszeit (Sirius-Morgen dunkel getönt), weiche Schatten unter den Figuren, Fries unter der Kopfleiste,
   Papyrus-Papier im Hintergrund, plastischere Knöpfe.
-- Figuren, Rind, Schaduf, Berufe, Symbole und alle Bedienelemente sind die gezeichneten SVGs aus 0.6, weil sie
-  sich bewegen bzw. aus Posen zusammengesetzt werden.
+- **Menschen als Gliederpuppe aus Blender** (Rob: „die übrigen Texturen auch“): Oberarm, Unterarm mit Hand,
+  Oberschenkel, Unterschenkel mit Fuß (je Hautton, abgewandte Seite etwas dunkler), Rumpf im Leinengewand, Schurz
+  (stehend/sitzend) und Kopf mit Hals und Haar (Perücke oder kurz) sind einzelne Bilder, deren Ankerpunkt im Gelenk
+  liegt. `person()` setzt sie mit denselben Posen und Gelenkwinkeln wie 0.6 zusammen und dreht sie nur, darum
+  bleiben alle Posen, Gesten und Requisiten-Positionen gleich. Licht kommt fast von vorn, damit gedrehte Glieder
+  stimmig aussehen. Schärpe und kleine Werkzeuge (Sichel, Hacke, Seil, Saatbeutel …) bleiben gezeichnet.
+- **Rind** (gefleckt und dunkel), **Schaduf** (Gestell, schwenkbarer Balken mit Lehmklumpen, Eimer, Trog),
+  **Grenzstein** (stehend und umgestürzt), **Töpferscheibe und Krüge, Webrahmen, Kornsäcke, Körbe** ebenfalls aus
+  Blender. Der Schaduf-Balken und der Eimer sind eigene Teile, damit die Geste sie weiter bewegt.
+- Gezeichnet (SVG) bleiben: Getreide und Pflanzen auf den Feldern (Hunderte, zufällig verteilt), Pflug und Joch,
+  Körbe beim Ziehen, Symbole und Bedienelemente.
+- **Überlagerungen bereinigt:** Deich als Erdwall mit runden Schultern und Erdschichten im Schnitt (statt Ziegelturm),
+  nur oberhalb des Geländes sichtbar; Dorfhäuser gestaffelt statt ineinander; Schlamm-Felder brauner.
 
-**Technik:** Bilder liegen als WebP in `img/` (zusammen ca. 0,5 MB), erzeugt mit den Skripten in
+**Technik:** Bilder liegen als WebP in `img/` (zusammen ca. 0,8 MB), erzeugt mit den Skripten in
 `scripts/nil-blender/` (Anleitung dort). Kein externer Request, kein Build-Schritt im Spiel.
 
 **Offen für Rob:** Gefällt der Stil? Ist alles noch so klar lesbar wie in 0.6 (besonders Wasserstand am
