@@ -134,12 +134,14 @@ Damit ist auch die alte Frage nach den Pflichtkarten erledigt: Alles kommt in je
 | Begriff | Erklärung |
 |---|---|
 | Seeblockade | Britische Kriegsschiffe lassen keine Waren nach Deutschland. Deshalb fehlen Lebensmittel. |
+| Achtstundentag | Niemand muss länger als acht Stunden am Tag arbeiten. Vorher waren zehn Stunden oder mehr üblich. |
 | Gewerkschaft | Ein Zusammenschluss von Arbeitern, der für Lohn und Arbeitszeit verhandelt. |
 | Rätesystem | Arbeiter und Soldaten wählen Räte, und die Räte regieren statt eines Parlaments. |
 | Sozialisierung | Fabriken und Bergwerke gehören nicht mehr einzelnen Besitzern, sondern dem Staat oder der Allgemeinheit. |
+| Hamburger Punkte | Beschluss des Rätekongresses: Die Soldatenräte sollen über das Heer wachen, die Offiziere verlieren Macht und Rangabzeichen. |
 | Freikorps | Freiwillige Truppen, meist von alten Offizieren geführt. Viele ihrer Mitglieder lehnten die Republik ab. |
 | Volkswehr | Eine freiwillige Truppe, die die Republik schützen sollte. |
-| Boykott | Man macht absichtlich nicht mit, hier: nicht an der Wahl teilnehmen. |
+| boykottieren | Absichtlich nicht mitmachen, hier: nicht an der Wahl teilnehmen. |
 
 Die vollständige Liste entsteht mit den Texten.
 
