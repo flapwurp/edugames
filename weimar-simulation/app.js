@@ -22,14 +22,15 @@ let reglerform = new URLSearchParams(location.search).get("regler") || sessionSt
    Beim Start wird einmal geprüft, welche Bilder es gibt; fehlende ersetzt der Platzhalter. */
 const bildDa = new Set();
 const bildPfad = (id, st) => `${BILDER.ordner}${id}-${st}.${BILDER.endung}`;
-if (BILDER?.an) {
-  let neuZeichnen = null;
-  for (const a of AKTEURE) for (const st of ["zufrieden", "unruhig", "verprellt"]) {
+const bilderGeprueft = !BILDER?.an ? Promise.resolve() : Promise.race([
+  new Promise(r => setTimeout(r, 2500)),   // nie länger als 2,5 s auf Bilder warten
+  Promise.all(AKTEURE.flatMap(a => ["zufrieden", "unruhig", "verprellt"].map(st => new Promise(fertig => {
     const img = new Image();
-    img.onload = () => { bildDa.add(`${a.id}-${st}`); clearTimeout(neuZeichnen); neuZeichnen = setTimeout(zeichnen, 50); };
+    img.onload = () => { bildDa.add(`${a.id}-${st}`); fertig(); };
+    img.onerror = fertig;
     img.src = bildPfad(a.id, st);
-  }
-}
+  }))))
+]);
 function portraet(id, st, praefix) {
   if (bildDa.has(`${id}-${st}`)) return `<img src="${bildPfad(id, st)}" alt="" draggable="false">`;
   return gezeichnet(id, st, praefix);
@@ -359,4 +360,4 @@ document.addEventListener("click", e => {
   }
 });
 
-zeichnen();
+bilderGeprueft.then(zeichnen);
