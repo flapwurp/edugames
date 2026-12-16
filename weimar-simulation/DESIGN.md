@@ -348,3 +348,10 @@ Das ist nur ein vorsichtiger Vorschlag. Zuerst wird die Simulation gebaut, die d
 - Reichsreform (Historisches Lexikon Bayerns): https://www.historisches-lexikon-bayerns.de/Lexikon/Reichsreform_(Weimarer_Republik)
 - Neugliederung des Reiches (Historisches Lexikon Bayerns): https://www.historisches-lexikon-bayerns.de/Lexikon/Neugliederung_des_Reiches_(1919-1945)
 - Preuß, Das Verfassungswerk von Weimar (Hugo-Preuß-Stiftung): http://www.hugo-preuss-stiftung.de/Einleitung_Band3.pdf
+
+## 12. Prototyp Phase 1 (16.12.2026)
+
+- **Auftrag** (Rob): „Ein bisschen bauen und dann schauen, ob es funktioniert.“ Gebaut ist der Lagetisch für Phase 1 (`index.html`, `app.js`, `logik.js`, `content.js`, `style.css`, Tests in `tests/weimar-simulation.test.js`).
+- **Wirkungen sind Platzhalter**: Die Richtungen stammen aus dem Ereigniskatalog, die Stärken (`SCHRITT`) und die Scheiter-Schwellen (`SCHWELLE`) in `logik.js` sind vorläufig. Im Zufallstest erreichen etwa 60 % der Durchgänge die Wahl. Die Wirkungstabelle ersetzt das später.
+- **Noch nicht enthalten**: Phase 2, Folgetext zu den Morden an Luxemburg und Liebknecht (offen), getrennte Werte für Stärke und Bedrohungswahrnehmung bei Spartakus (Leitplanke 7).
+- **Nicht auf der Startseite**, solange es ein Prototyp ist.

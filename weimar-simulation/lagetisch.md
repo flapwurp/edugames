@@ -145,12 +145,13 @@ Damit ist auch die alte Frage nach den Pflichtkarten erledigt: Alles kommt in je
 
 Die vollständige Liste entsteht mit den Texten.
 
-## 7. Offene Fragen
+## 7. Entscheidungen zu den Fragen (Rob, 16.12.2026)
 
-1. **USPD-Austritt**: Kommt er im Januar fest als Lagemeldung? Historisch trat die USPD aus, weil Ebert bei den Weihnachtskämpfen Truppen einsetzen ließ. Haben die SuS verhandelt, passt die feste Meldung nicht. Mein Vorschlag: Die Meldung nennt nur den Streit um den Kurs gegenüber dem Militär als Grund. Das gilt für jeden Durchgang. Alternative: Die USPD tritt aus, wenn ihre Zustimmung unter eine Schwelle fällt. Das wäre aber wieder eine Kette.
-2. **Zeitdruck**: Eine sichtbare Sitzungsuhr je Monat (z. B. 10 Minuten), die nur mahnt und nichts sperrt? Oder kein Zeitdruck im Prototyp?
-3. **Gewalt und Entscheiderrolle**: Die SuS entscheiden in B3 zweimal über Truppeneinsatz. Wie erscheinen die Morde an Luxemburg und Liebknecht? Mein Vorschlag bleibt: als nüchterner Folgetext nach dem Truppeneinsatz im Januar.
-4. **Dezember**: Zwei Zuspitzungen in B2 behalten oder „Eine eigene Truppe?“ in den Januar schieben?
+1. **USPD-Austritt** [beschlossen]: kommt in jedem Durchgang im Januar als Lagemeldung, die Begründung (Streit um den Kurs gegenüber dem Militär) passt immer. Fällt die Zustimmung der USPD vorher unter eine Schwelle, tritt sie schon früher aus. Das ist eine Kette, aber historisch verankert.
+2. **Zeitdruck** [beschlossen]: keiner.
+3. **Gewalt und Entscheiderrolle, Morde an Luxemburg und Liebknecht** [offen]: wird später gesondert durchdacht.
+4. **Dezember** [beschlossen]: beide Zuspitzungen in B2 bleiben.
+5. **Vorgehen** [beschlossen]: Jetzt einen Prototyp bauen und prüfen, ob der Lagetisch trägt.
 
 ## 8. Nächste Schritte
 
