@@ -6,6 +6,7 @@
    Wirkung: Kürzel → Stufe von -2 bis +2.
      Akteure: msp, usp, spa, off, sol, gew, unt, mit
      Werte:   V (Versorgung), O (Ordnung), L (Legitimation), E (Einheit der Arbeiterbewegung), Vw (Verwaltung)
+   Regler: name (lang), kurzname (auf dem Schieberegler, sonst name), kurz (Beschriftung der Stufen).
    Texte: [[Begriff]] oder [[Begriff|angezeigtes Wort]] wird unterstrichelt und erklärt (Eintrag in GLOSSAR).
    beleg: Arbeitsnotiz, erscheint nicht im Spiel. „prüfen“ = noch nicht am Original geprüft. */
 
@@ -47,19 +48,19 @@ export const AUSGANGSLAGE = {
 export const BAUSTELLEN = [
   { id: "b1", titel: "Wer soll entscheiden?",
     regler: [
-      { id: "raete", name: "Macht der Räte", start: 1, stufen: [
+      { id: "raete", name: "Macht der Räte", start: 1, kurz: ["beratend", "kontrol\u00adlieren", "regieren"], stufen: [
         { text: "Räte nur beratend", wirkung: { mit: 1, off: 1, unt: 1, usp: -1, spa: -2, sol: -1 } },
         { text: "Räte kontrollieren die Regierung", wirkung: { usp: 1, sol: 1, mit: -1 } },
         { text: "Räte regieren", wirkung: { spa: 2, usp: 1, mit: -2, off: -2, unt: -2, Vw: -1 } }
       ] },
-      { id: "wahl", name: "Wahltermin", start: 0, stufen: [
+      { id: "wahl", name: "Wahltermin", start: 0, kurz: ["bald", "später"], stufen: [
         { text: "bald wählen", wirkung: { mit: 1, msp: 1, usp: -1, L: 1 } },
         { text: "später wählen", wirkung: { usp: 1, spa: 1, mit: -1, off: -1 } }
       ] }
     ] },
   { id: "b2", titel: "Wer hat die Waffen?",
     regler: [
-      { id: "offiziere", name: "Umgang mit den alten Offizieren", start: 1, stufen: [
+      { id: "offiziere", name: "Umgang mit den alten Offizieren", kurzname: "Alte Offiziere", start: 1, kurz: ["zusammen\u00adarbeiten", "kontrol\u00adlieren", "ablösen"], stufen: [
         { text: "eng zusammenarbeiten", wirkung: { off: 2, Vw: 1, usp: -1, spa: -1, sol: -1 } },
         { text: "Offiziere unter Kontrolle der Soldatenräte", wirkung: { sol: 1, usp: 1, off: -1 } },
         { text: "Offiziere ablösen", wirkung: { sol: 1, spa: 1, off: -2, O: -1, Vw: -1 } }
@@ -67,7 +68,7 @@ export const BAUSTELLEN = [
     ] },
   { id: "b3", titel: "Was tun gegen Gewalt auf der Straße?",
     regler: [
-      { id: "haerte", name: "Härte gegen Unruhen", start: 0, stufen: [
+      { id: "haerte", name: "Härte gegen Unruhen", start: 0, kurz: ["verhan\u00addeln", "Polizei", "Militär"], stufen: [
         { text: "verhandeln", wirkung: { usp: 1, E: 1, off: -1, mit: -1 } },
         { text: "Polizei und Volkswehr", wirkung: { mit: 1, spa: -1 } },
         { text: "Militär", wirkung: { off: 1, O: 1, usp: -2, spa: -2, E: -1, sol: -1 } }
@@ -75,7 +76,7 @@ export const BAUSTELLEN = [
     ] },
   { id: "b4", titel: "Wem sollen die Fabriken gehören?",
     regler: [
-      { id: "sozial", name: "Tempo der [[Sozialisierung]]", start: 1, stufen: [
+      { id: "sozial", name: "Tempo der [[Sozialisierung]]", kurzname: "Sozialisierung", start: 1, kurz: ["sofort", "schritt\u00adweise", "später"], stufen: [
         { text: "sofort", wirkung: { usp: 1, spa: 1, unt: -2, mit: -1, V: -1 } },
         { text: "Schritt für Schritt", wirkung: { unt: -1, gew: 1 } },
         { text: "später, das Parlament soll entscheiden", wirkung: { unt: 1, mit: 1, usp: -1, spa: -1 } }
