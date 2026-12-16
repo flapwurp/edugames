@@ -279,6 +279,7 @@ Das ist nur ein vorsichtiger Vorschlag. Zuerst wird die Simulation gebaut, die d
 - **„Streik in Berlin“** [beschlossen]: gestrichen.
 - **Sozialisierungskommission (E4)** [beschlossen]: in der Entwurfsfassung für die SuS viel zu komplex.
 - **Grundsatz** [offen, Neuansatz nötig]: Der Katalog ist für Einsteiger zu komplex. Ereignisketten mit Voraussetzungen bewegen sich ins Ahistorische. Die Simulation muss stärker abstrahieren, ohne historisch falsch zu werden und ohne die Lernziele zu verlieren. Rob denkt an gleichzeitige „Baustellen“ statt aufeinanderfolgender Ereignisse.
+- **Neuansatz Lagetisch** [beschlossen im Grundsatz]: drei Lagetische (November, Dezember, Januar) mit je vier bis fünf gleichzeitigen Baustellen. Alltagssprache, Fachbegriffe erlaubt und erklärt. **Acht Akteure und fünf Werte bleiben.** Ausarbeitung als Vorschlag in `lagetisch.md`.
 
 ## 10. Offene Punkte
 

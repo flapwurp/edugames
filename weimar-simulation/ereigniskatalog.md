@@ -1,5 +1,7 @@
 # Weimar-Simulation: Ereigniskatalog Phase 1 (Rat der Volksbeauftragten)
 
+**Überholt durch `lagetisch.md`** (Rob, 16.12.2026). Bleibt als Materialsammlung mit Belegen.
+
 Entwurf vom 16.12.2026 · Bauplan Schritt 2, erster Teil · Grundlage: `DESIGN.md` (Abschnitte 4 und 8)
 
 Status-Kürzel wie im Konzept: **[beschlossen]**, **[Vorschlag]**, **[offen]**. Zusätzlich:
