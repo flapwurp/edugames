@@ -244,8 +244,8 @@ export const GLOSSAR = {
 
 /* ---------- Porträts ----------
    an: false → die gezeichneten Platzhalter aus portraets.js.
-   an: true  → eigene Bilder aus dem Ordner, Dateinamen <kürzel>-<stimmung>.<endung>,
+   an: true  → eigene Bilder aus dem Ordner (fehlt eins, erscheint dafür der Platzhalter), Dateinamen <kürzel>-<stimmung>.<endung>,
                z. B. bilder/msp-zufrieden.webp, bilder/msp-unruhig.webp, bilder/msp-verprellt.webp.
    Kürzel: msp, usp, spa, off, sol, gew, unt, mit. Stimmungen: zufrieden, unruhig, verprellt (24 Bilder).
    Anleitung und Prompt für das Bildmodell: bilder/PROMPT.md */
-export const BILDER = { an: false, ordner: "bilder/", endung: "webp" };
+export const BILDER = { an: true, ordner: "bilder/", endung: "webp" };

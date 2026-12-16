@@ -18,9 +18,20 @@ let offeneKarte = null;
 const ANSICHT = "weimar-simulation-regler";
 let reglerform = new URLSearchParams(location.search).get("regler") || sessionStorage.getItem(ANSICHT) || "schieber";
 
-/* Porträt: eigene Bilder (bilder/<id>-<stimmung>.<endung>), sonst die gezeichneten Platzhalter */
+/* Porträt: eigene Bilder (bilder/<id>-<stimmung>.<endung>), sonst die gezeichneten Platzhalter.
+   Beim Start wird einmal geprüft, welche Bilder es gibt; fehlende ersetzt der Platzhalter. */
+const bildDa = new Set();
+const bildPfad = (id, st) => `${BILDER.ordner}${id}-${st}.${BILDER.endung}`;
+if (BILDER?.an) {
+  let neuZeichnen = null;
+  for (const a of AKTEURE) for (const st of ["zufrieden", "unruhig", "verprellt"]) {
+    const img = new Image();
+    img.onload = () => { bildDa.add(`${a.id}-${st}`); clearTimeout(neuZeichnen); neuZeichnen = setTimeout(zeichnen, 50); };
+    img.src = bildPfad(a.id, st);
+  }
+}
 function portraet(id, st, praefix) {
-  if (BILDER?.an) return `<img src="${BILDER.ordner}${id}-${st}.${BILDER.endung}" alt="" draggable="false">`;
+  if (bildDa.has(`${id}-${st}`)) return `<img src="${bildPfad(id, st)}" alt="" draggable="false">`;
   return gezeichnet(id, st, praefix);
 }
 const medaillon = k => `<span class="medaillon">${zeichen(k)}</span>`;

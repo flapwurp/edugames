@@ -312,3 +312,5 @@ p{line-height:1.5}
 }
 .hzone{position:absolute;left:-6px;top:0;bottom:0;width:42px;z-index:0}
 .hgriff{z-index:1}
+/* Eigene Porträts: Bild statt Platzhalter; Gesicht liegt im oberen Teil, darum oben ausrichten */
+.bild img,.mini img,.gbild img{object-position:50% 30%}
