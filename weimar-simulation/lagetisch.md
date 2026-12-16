@@ -157,4 +157,4 @@ Die vollständige Liste entsteht mit den Texten.
 
 1. Deine Antworten einarbeiten.
 2. Belege prüfen (alle [Beleg prüfen]).
-3. Wirkungstabelle: Regler und Zuspitzungen × 8 Akteure und 5 Werte, mit Stärke, Begründung, Beleg und Scheiter-Schwellen.
+3. Wirkungstabelle: Regler und Zuspitzungen × 8 Akteure und 5 Werte, mit Stärke, Begründung, Beleg und Scheiter-Schwellen. **Erste Fassung eingebaut (16.12.2026), siehe DESIGN.md Abschnitt 13.**

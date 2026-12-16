@@ -7,12 +7,15 @@
    Jede Aktion läuft über anwenden(). Im Einzelspiel gilt eine Aktion sofort. Für ein späteres Mehrspieler-
    Spiel lässt sich hier ein Schritt „Vorschlag, dann bestätigt“ einschieben (Konzept 7).
 
-   PROTOTYP: Die Schrittweiten und Schwellen unten sind Platzhalter bis zur Wirkungstabelle. */
+   Wirkungsmodell (Vorschlag 16.12.2026): Regler und Entscheidungen, dann Kopplungen, dann Rückwirkungen
+   zwischen Werten und Gruppen, dann die Furcht vor einem Umsturz von links. Die Regeln stehen in content.js,
+   hier nur die Punkte je Stufe und die Schwellen. */
 
-import { AKTEURE, WERTE, START, BAUSTELLEN, MONATE } from "./content.js";
+import { AKTEURE, WERTE, START, BAUSTELLEN, MONATE, KOPPLUNGEN, RUECKWIRKUNGEN, FURCHT } from "./content.js";
 
-export const SCHRITT = { regler: 3, zuspitzung: 8, meldung: 6 };
-export const SCHWELLE = { putsch: 15, meuterei: 15, links: 12, linksOrdnung: 30, lahm: 25, uspdAustritt: 25 };
+/* Punkte je Wirkungsstufe (Stufe ±1 = so viele Punkte auf der Skala 0–100) */
+export const SCHRITT = { regler: 3, zuspitzung: 8, meldung: 6, kopplung: 4, rueck: 4, furcht: 8 };
+export const SCHWELLE = { putsch: 12, putschLegitimation: 45, meuterei: 15, links: 12, linksOrdnung: 30, lahm: 25, uspdAustritt: 25, warnung: 10 };
 export const STIMMUNG = { gut: 60, mittel: 35 };
 
 const AKTEUR_IDS = AKTEURE.map(a => a.id);
@@ -37,11 +40,23 @@ export function neuesSpiel() {
   return {
     phase: "start", monat: 0, regler, gesperrt: {}, wahl: {},
     akteure: { ...START.akteure }, werte: { ...START.werte },
+    furcht: FURCHT.start,
     uspdImRat: true, quellen: [], vorher: null, rueckblick: null, ende: null, verlauf: []
   };
 }
 
 export const stimmung = wert => wert >= STIMMUNG.gut ? "zufrieden" : wert >= STIMMUNG.mittel ? "unruhig" : "verprellt";
+
+/* Prüft eine Bedingung aus KOPPLUNGEN, RUECKWIRKUNGEN oder FURCHT (alle Teile müssen zutreffen). */
+const vergleich = (x, bed) => bed[0] === "<" ? x < Number(bed.slice(1)) : x > Number(bed.slice(1));
+export function trifftZu(s, wenn) {
+  for (const [id, stufen] of Object.entries(wenn.regler || {})) if (!stufen.includes(s.regler[id])) return false;
+  for (const [id, opt] of Object.entries(wenn.wahl || {})) if (!opt.includes(s.wahl[id])) return false;
+  for (const [id, bed] of Object.entries(wenn.werte || {})) if (!vergleich(s.werte[id], bed)) return false;
+  for (const [id, bed] of Object.entries(wenn.akteure || {})) if (!vergleich(s.akteure[id], bed)) return false;
+  if (wenn.furcht && !vergleich(s.furcht, wenn.furcht)) return false;
+  return true;
+}
 
 /* Wendet eine Wirkung an und merkt sich, woher sie kam (für den Rückblick). */
 function wirken(s, wirkung, faktor, label) {
@@ -65,11 +80,12 @@ function uspdTrittAus(s, label) {
 
 /* Monat beginnt: Lagemeldungen wirken, Sperren greifen. */
 function monatBeginnen(s) {
-  s.vorher = { akteure: { ...s.akteure }, werte: { ...s.werte } };
+  s.vorher = { akteure: { ...s.akteure }, werte: { ...s.werte }, furcht: s.furcht };
   s.quellen = [];
   for (const m of MONATE[s.monat].lagemeldungen) {
     if (m.uspdAustritt) { if (s.uspdImRat) uspdTrittAus(s, m.titel); continue; }
     wirken(s, m.wirkung, SCHRITT.meldung, m.titel);
+    if (m.furcht) s.furcht = begrenzen(s.furcht + m.furcht * SCHRITT.furcht);
     if (m.sperrt) { s.regler[m.sperrt.regler] = m.sperrt.stufe; s.gesperrt[m.sperrt.regler] = true; }
   }
 }
@@ -81,9 +97,20 @@ export function meldungText(s, m) {
 
 export const offeneZuspitzungen = s => MONATE[s.monat].zuspitzungen.filter(z => s.wahl[z.id] === undefined);
 
+/* Welche Scheiter-Enden sind nah? (für den Monatsbericht) */
+export function warnungen(s) {
+  const a = s.akteure, w = s.werte, n = SCHWELLE.warnung, aus = [];
+  if (a.off < SCHWELLE.putsch + n && w.L < SCHWELLE.putschLegitimation + n) aus.push("putsch");
+  if (a.sol < SCHWELLE.meuterei + n) aus.push("meuterei");
+  if (a.spa < SCHWELLE.links + n && w.O < SCHWELLE.linksOrdnung + n) aus.push("links");
+  if (w.O < SCHWELLE.lahm + n && w.L < SCHWELLE.lahm + n && w.Vw < SCHWELLE.lahm + n) aus.push("handlungsunfaehig");
+  return aus;
+}
+
 function scheitern(s) {
   const a = s.akteure, w = s.werte;
-  if (a.off < SCHWELLE.putsch) return "putsch";
+  // Putsch (Leitplanke 8: historisch nicht belegt): nur wenn die Offiziere verprellt sind UND der Rat kaum anerkannt ist
+  if (a.off < SCHWELLE.putsch && w.L < SCHWELLE.putschLegitimation) return "putsch";
   if (a.sol < SCHWELLE.meuterei) return "meuterei";
   if (a.spa < SCHWELLE.links && w.O < SCHWELLE.linksOrdnung) return "links";
   if (w.O < SCHWELLE.lahm && w.L < SCHWELLE.lahm && w.Vw < SCHWELLE.lahm) return "handlungsunfaehig";
@@ -105,6 +132,18 @@ function abschliessen(s) {
     const k = o.kopplung;
     if (k && s.wahl[k.zuspitzung] === k.option) wirken(s, k.wirkung, SCHRITT.zuspitzung, `${z.titel}: Kopplung mit „${zuspitzungVon(k.zuspitzung).titel}“`);
   }
+  // Zahnräder: Entscheidungen, die erst zusammen eine Folge haben
+  const zahnraeder = [];
+  for (const k of KOPPLUNGEN) if (trifftZu(s, k.wenn)) { wirken(s, k.wirkung, SCHRITT.kopplung, k.text); zahnraeder.push(k.text); }
+  // Rückwirkungen: alle Bedingungen auf demselben Stand prüfen, dann gemeinsam anwenden
+  const greifen = RUECKWIRKUNGEN.filter(r => trifftZu(s, r.wenn));
+  for (const r of greifen) { wirken(s, r.wirkung, SCHRITT.rueck, r.text); zahnraeder.push(r.text); }
+  // Furcht vor einem Umsturz von links (Leitplanke 7)
+  let df = 0;
+  for (const f of FURCHT.steigt) if (trifftZu(s, f.wenn)) df += f.um;
+  for (const f of FURCHT.sinkt) if (trifftZu(s, f.wenn)) df -= f.um;
+  s.furcht = begrenzen(s.furcht + df * SCHRITT.furcht);
+  for (const f of FURCHT.folgen) if (trifftZu(s, f.wenn)) { wirken(s, f.wirkung, SCHRITT.rueck, f.text); zahnraeder.push(f.text); }
   // Früherer Austritt der USPD (historisch verankerte Kette, Rob 16.12.2026)
   const ereignisse = [];
   if (s.uspdImRat && s.monat < 2 && s.akteure.usp < SCHWELLE.uspdAustritt) {
@@ -113,6 +152,8 @@ function abschliessen(s) {
     ereignisse.push("Die USPD ist so unzufrieden, dass sie den Rat verlässt.");
   }
   s.rueckblick = rueckblick(s, ereignisse);
+  s.rueckblick.warnungen = warnungen(s);
+  s.rueckblick.zahnraeder = zahnraeder;
   s.verlauf.push({ monat: MONATE[s.monat].id, regler: { ...s.regler }, wahl: { ...s.wahl }, akteure: { ...s.akteure }, werte: { ...s.werte } });
   const art = scheitern(s);
   if (art) { s.ende = { art, monat: s.monat }; s.phase = "ende"; }
@@ -131,7 +172,7 @@ function rueckblick(s, ereignisse) {
     return { id, name, vorher, nachher, delta, grund };
   };
   return {
-    monat: MONATE[s.monat].titel, ereignisse,
+    monat: MONATE[s.monat].titel, ereignisse, furcht: { vorher: s.vorher.furcht, nachher: s.furcht },
     akteure: AKTEURE.map(a => zeile(a.id, a.name, s.vorher.akteure[a.id], s.akteure[a.id])),
     werte: WERTE.map(w => zeile(w.id, w.name, s.vorher.werte[w.id], s.werte[w.id]))
   };

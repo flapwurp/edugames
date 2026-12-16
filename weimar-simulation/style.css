@@ -314,3 +314,12 @@ p{line-height:1.5}
 .hgriff{z-index:1}
 /* Eigene Porträts: Bild statt Platzhalter; Gesicht liegt im oberen Teil, darum oben ausrichten */
 .bild img,.mini img,.gbild img{object-position:50% 18%}
+/* Wirkungsmodell im Bericht: Warnungen, Zahnräder, Furcht */
+.warnung{font-weight:700;color:var(--rot);background:rgba(163,39,29,.08);border-left:4px solid var(--rot);padding:6px 10px;margin:6px 0}
+.zahnraeder{margin-top:12px;padding:8px 12px;background:rgba(0,0,0,.05);box-shadow:inset 0 0 0 1px rgba(125,100,52,.3);border-radius:4px;font-size:14px}
+.zahnraeder b{font:700 17px var(--titel)}.zahnraeder ul{margin:4px 0 0;padding-left:20px}.zahnraeder li{margin:2px 0}
+.furcht-zeile{font-size:14px;margin:8px 0 0}
+.raus.furcht{background:rgba(60,20,16,.9);box-shadow:0 0 0 1px var(--rot-hell)}
+.gefahr{position:absolute;right:6px;bottom:6px;z-index:1;font:700 11px var(--sans);letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:12px;
+  background:var(--rot);color:#fff;box-shadow:0 0 0 1px #000,0 0 10px rgba(216,91,76,.7);animation:gefahr 1.6s ease-in-out infinite}
+@keyframes gefahr{50%{box-shadow:0 0 0 1px #000,0 0 2px rgba(216,91,76,.2)}}

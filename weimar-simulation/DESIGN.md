@@ -363,3 +363,30 @@ Das ist nur ein vorsichtiger Vorschlag. Zuerst wird die Simulation gebaut, die d
 - **Eigene Porträts** [geplant]: Rob erzeugt die Bilder mit einem Bildmodell. Anleitung, Prompt und Vorlagen liegen in `bilder/` (`PROMPT.md`, `vorlage-alle.jpg`, `vorlagen/`). Eingeschaltet wird über `BILDER` in `content.js`. Vorgaben: klar gemalt statt fotoähnlich, damit niemand das Bild für eine historische Quelle hält; keine echten Personen, keine Karikaturen, keine Waffen. Der Unternehmer trägt deshalb auch im Platzhalter keinen Zylinder mehr (Klischee aus Propagandabildern).
 - **Erste eigene Porträts** (16.12.2026): `msp` in allen drei Stimmungen, erzeugt von Rob mit GPT-Image-1.5 (AIS-Chat), quadratisch, verkleinert auf 800 × 800 (WebP). Für unruhig und verprellt funktioniert nur ein kurzer Bearbeitungsprompt mit angehängtem Bild; die Prompts in `bilder/PROMPT.md` sind entsprechend angepasst. Fehlende Bilder ersetzt das Spiel durch die Platzhalter.
 - **Alle 24 Porträts eingebaut** (16.12.2026, von Rob erzeugt). Die MSPD-Bilder hat Rob neu erzeugt: Straße mit Gaslaternen statt Demonstration, damit sich die MSPD-Basis optisch nicht mit USPD und Spartakus vermischt. Bilder 800 × 800 (WebP, zusammen etwa 1 MB). Das Spiel prüft beim Start, welche Bilder da sind, und zeichnet erst danach.
+
+## 13. Wirkungsmodell Phase 1 (16.12.2026) [Vorschlag]
+
+Auftrag (Rob): „Lass uns jetzt die Logik einbauen.“ Die Regeln stehen als Daten in `content.js` (ohne Programmierkenntnisse änderbar), die Punkte je Stufe und die Schwellen in `logik.js`.
+
+**Ablauf beim Abschließen eines Monats**
+1. Regler (laufender Kurs, ±3 Punkte je Stufe und Monat) und die Entscheidungen des Monats (±8 je Stufe).
+2. **Kopplungen** (`KOPPLUNGEN`, ±4): Entscheidungen, die erst zusammen eine Folge haben, z. B. „Militär einsetzen“ bei abgelösten Offizieren, „Freikorps“ (jeden Monat: Ordnung +, Einheit −, USPD −, Legitimation −), „Räte kontrollieren + bald wählen“ (Legitimation +), „Räte beratend + später wählen“ (Legitimation −).
+3. **Rückwirkungen** (`RUECKWIRKUNGEN`, ±4): niedrige Werte verärgern Gruppen (Hunger → MSPD-Basis, Soldaten, Gewerkschaften; Unruhe → Bürgertum, Unternehmer, Offiziere …), verprellte Gruppen drücken Werte (Offiziere/Soldaten → Ordnung, Gewerkschaften → Versorgung, USPD → Einheit).
+4. **Furcht vor einem Umsturz von links** (`FURCHT`, Leitplanke 7): eigener Wert neben der Zustimmung von Spartakus. Steigt mit verprelltem Spartakus, Unruhe, „Räte regieren“, KPD-Gründung und Absetzung Eichhorns. Ist sie groß und der Rat verhandelt nur, verlieren Bürgertum, Unternehmer und Offiziere Vertrauen. Sichtbar als Plakette „gefürchtet“ und in der Detailansicht (reale Stärke gering, Furcht hoch).
+
+**Rückmeldung**: Der Monatsbericht nennt je Gruppe den stärksten Grund, listet „Was ineinandergegriffen hat“ (Kopplungen und Rückwirkungen) und warnt, wenn ein Scheiter-Ende nah ist. Am Tisch zeigt eine Plakette „Gefahr“ auf Offizieren, Soldaten bzw. Spartakus.
+
+**Scheitern** (Konzept 4.6, Schwellen vorläufig): Putsch nur, wenn die Offiziere verprellt sind (< 12) **und** der Rat kaum anerkannt ist (Legitimation < 45), weil ein Putsch historisch nicht belegt ist (Leitplanke 8). Meuterei: Soldaten < 15. Umsturzversuch von links: Spartakus < 12 und Ordnung < 30. Handlungsunfähig: Ordnung, Legitimation und Verwaltung zugleich < 25.
+
+**Abstimmung mit allen 20 736 Entscheidungskombinationen** (Tests prüfen das mit):
+- Etwa 54 % aller Kombinationen erreichen die Wahl, bei zufälligem Spiel etwa 65 %.
+- Der **historische Weg** (so ungefähr entschied die MSPD-Führung) erreicht die Wahl, aber mit Preis: USPD raus (meist schon im Dezember), Einheit der Arbeiterbewegung am Boden, Spartakus und Soldaten verprellt.
+- Ein **räte-freundlicher Weg** (Räte kontrollieren, Offiziere kontrollieren, Volkswehr, verhandeln) erreicht die Wahl ebenfalls, mit verprellten Offizieren. Beide Lesarten der Forschung bleiben offen (Konzept 4.5).
+- **Ganz links** endet im Putsch, **ganz hart** in der Meuterei.
+- Keine einzelne Option entscheidet allein (jede führt in 40–75 % der Kombinationen zur Wahl).
+
+**Zur Entscheidung für Rob** [offen]:
+1. Freikorps und hartes Vorgehen im Januar führen in rund 10 Prozentpunkten mehr Kombinationen zur Wahl als Volkswehr bzw. Verhandeln, weil sie die Offiziere halten. Ihr Preis (Einheit, USPD, Legitimation) ist im Bericht sichtbar. Das bildet das historische Dilemma ab, kann aber als „Gewalt lohnt sich“ gelesen werden (CLAUDE.md, sensible Themen). Gleicher ziehen oder so lassen und in der Auswertung aufgreifen?
+2. Die Kopplung „Räterepublik und Siegermächte“ (Versorgung −) und „Streiks“ (Gewerkschaften verprellt → Versorgung −) sind noch ohne belastbaren Beleg.
+3. Die Stärken (Punkte je Stufe) sind gesetzt, nicht belegt. Sie bestimmen nur das Spielgefühl.
+

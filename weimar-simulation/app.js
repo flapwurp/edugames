@@ -3,8 +3,8 @@
    fünf Schieberegler · Kartenhand mit den Zuspitzungen. Logik in logik.js, Inhalte in content.js. */
 
 import { esc, openSheet, closeSheet } from "../shared/ui.js";
-import { AKTEURE, WERTE, BAUSTELLEN, MONATE, AUSGANGSLAGE, ENDEN, WAHLERGEBNIS, GLOSSAR, BILDER } from "./content.js";
-import { neuesSpiel, anwenden, stimmung, offeneZuspitzungen, optionenVon, meldungText } from "./logik.js";
+import { AKTEURE, WERTE, BAUSTELLEN, MONATE, AUSGANGSLAGE, ENDEN, WAHLERGEBNIS, GLOSSAR, BILDER, WARNUNGEN } from "./content.js";
+import { neuesSpiel, anwenden, stimmung, offeneZuspitzungen, optionenVon, meldungText, warnungen } from "./logik.js";
 import { portraet as gezeichnet, zeichen } from "./portraets.js";
 
 const SPEICHER = "weimar-simulation-phase1";
@@ -76,10 +76,12 @@ function akteurKarte(a) {
   const wert = spiel.akteure[a.id], st = stimmung(wert);
   const zeile = spiel.phase === "rueckblick" || spiel.phase === "ende" ? spiel.rueckblick?.akteure.find(z => z.id === a.id) : null;
   const delta = zeile && zeile.delta ? `<span class="delta ${zeile.delta > 0 ? "plus" : "minus"}">${zeile.delta > 0 ? "▲" : "▼"} ${Math.abs(zeile.delta)}</span>` : "";
-  const raus = a.id === "usp" && !spiel.uspdImRat ? `<span class="raus">nicht mehr im Rat</span>` : "";
+  const raus = a.id === "usp" && !spiel.uspdImRat ? `<span class="raus">nicht mehr im Rat</span>`
+    : a.id === "spa" && spiel.furcht > FURCHT_GROSS ? `<span class="raus furcht">gefürchtet</span>` : "";
+  const gefahr = spiel.phase !== "start" && warnungen(spiel).includes({ off: "putsch", sol: "meuterei", spa: "links" }[a.id]) ? `<span class="gefahr">Gefahr</span>` : "";
   return `<button class="akteur paneel ${st}" data-act="akteur" data-id="${a.id}">
     <span class="schild">${esc(a.name)}</span>
-    <span class="bild">${portraet(a.id, st)}${delta}${raus}</span>
+    <span class="bild">${portraet(a.id, st)}${delta}${raus}${gefahr}</span>
     <span class="plakette"><span class="wort">${st}</span>
       <span class="balken" aria-label="Zustimmung"><i style="width:${wert}%"></i></span></span>
   </button>`;
@@ -158,13 +160,17 @@ function zeitung() {
 }
 
 const pfeil = d => d > 0 ? `<span class="plus">▲ ${d}</span>` : d < 0 ? `<span class="minus">▼ ${-d}</span>` : `<span class="null">–</span>`;
+const FURCHT_GROSS = 60;
 function berichtListe(r) {
-  return `${r.ereignisse.map(e => `<p class="ereignis">${esc(e)}</p>`).join("")}
+  const warn = (r.warnungen || []).map(w => `<p class="warnung">⚠ ${esc(WARNUNGEN[w])}</p>`).join("");
+  const zahn = (r.zahnraeder || []).length ? `<div class="zahnraeder"><b>Was ineinandergegriffen hat</b><ul>${r.zahnraeder.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
+  const f = r.furcht ? `<p class="furcht-zeile">Furcht vor einem Umsturz von links: ${r.furcht.nachher > FURCHT_GROSS ? "groß" : r.furcht.nachher > 35 ? "mittel" : "gering"} ${pfeil(Math.round((r.furcht.nachher - r.furcht.vorher)))}</p>` : "";
+  return `${r.ereignisse.map(e => `<p class="ereignis">${esc(e)}</p>`).join("")}${warn}
     <div class="bericht">${r.akteure.map(z => `<div class="bzeile">
       <span class="mini">${portraet(z.id, stimmung(z.nachher), "mini-" + z.id)}</span>
       <span class="bname"><b>${esc(z.name)}</b><small>${z.grund ? "vor allem: " + esc(z.grund) : "keine große Veränderung"}</small></span>
       <span class="bpf">${pfeil(z.delta)}</span></div>`).join("")}</div>
-    <div class="bwerte">${r.werte.map(z => `<span>${zeichen(z.id)} ${esc(z.name)} ${pfeil(z.delta)}</span>`).join("")}</div>`;
+    <div class="bwerte">${r.werte.map(z => `<span>${zeichen(z.id)} ${esc(z.name)} ${pfeil(z.delta)}</span>`).join("")}</div>${f}${zahn}`;
 }
 
 function berichtBlatt() {
@@ -231,6 +237,7 @@ function akteurZeigen(id) {
     <h2>${esc(a.name)}</h2>
     <p><b>Was sie wollen:</b> ${esc(a.interesse)}</p>
     <p><b>Stimmung:</b> ${st}${zeile?.grund ? `. Zuletzt vor allem wegen: ${esc(zeile.grund)}` : ""}</p>
+    ${id === "spa" ? `<p><b>Wie stark sie wirklich sind:</b> gering. Auf dem Rätekongress hatten sie kaum ein Dutzend Delegierte.<br><b>Wie sehr man sie fürchtet:</b> ${spiel.furcht > FURCHT_GROSS ? "sehr" : spiel.furcht > 35 ? "spürbar" : "wenig"}. Die Furcht bestimmt, wie Bürgertum, Unternehmer und Offiziere reagieren.</p>` : ""}
     <button class="knopf" data-act="closeSheet">Schließen</button></article>`, false);
 }
 

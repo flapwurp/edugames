@@ -4,6 +4,7 @@
    Die STÄRKEN sind Platzhalter, bis die Wirkungstabelle steht. Sie dienen nur dazu, das Spielgefühl zu testen.
 
    Wirkung: Kürzel → Stufe von -2 bis +2.
+   furcht (bei Lagemeldungen): erhöht die Furcht vor einem Umsturz von links um so viele Stufen (siehe FURCHT).
      Akteure: msp, usp, spa, off, sol, gew, unt, mit
      Werte:   V (Versorgung), O (Ordnung), L (Legitimation), E (Einheit der Arbeiterbewegung), Vw (Verwaltung)
    Regler: name (lang), kurzname (auf dem Schieberegler, sonst name), kurz (Beschriftung der Stufen).
@@ -30,7 +31,7 @@ export const WERTE = [
 ];
 
 export const START = {
-  akteure: { msp: 60, usp: 55, spa: 45, off: 45, sol: 50, gew: 55, unt: 45, mit: 45 },
+  akteure: { msp: 60, usp: 55, spa: 45, off: 50, sol: 50, gew: 55, unt: 45, mit: 45 },
   werte: { V: 35, O: 50, L: 35, E: 60, Vw: 60 }
 };
 
@@ -50,7 +51,7 @@ export const BAUSTELLEN = [
     regler: [
       { id: "raete", name: "Macht der Räte", start: 1, kurz: ["beratend", "kontrol\u00adlieren", "regieren"], stufen: [
         { text: "Räte nur beratend", wirkung: { mit: 1, off: 1, unt: 1, usp: -1, spa: -2, sol: -1 } },
-        { text: "Räte kontrollieren die Regierung", wirkung: { usp: 1, sol: 1, mit: -1 } },
+        { text: "Räte kontrollieren die Regierung", wirkung: { usp: 1, sol: 1, mit: -1, off: -1 } },
         { text: "Räte regieren", wirkung: { spa: 2, usp: 1, mit: -2, off: -2, unt: -2, Vw: -1 } }
       ] },
       { id: "wahl", name: "Wahltermin", start: 0, kurz: ["bald", "später"], stufen: [
@@ -170,17 +171,17 @@ export const MONATE = [
         beleg: "LeMO Rat der Volksbeauftragten (dort 28.12.); beschlossen: 29.12.1918" },
       { titel: "Die KPD wird gegründet", datum: "30. Dezember bis 1. Januar",
         text: "Spartakus und andere Linksradikale gründen die Kommunistische Partei. Gegen den Rat von Rosa Luxemburg beschließen sie, die Wahl zu [[boykottieren]].",
-        wirkung: { mit: -1, off: -1 }, beleg: "FES-Chronik KPD-Gründungsparteitag; LeMO Spartakusbund" },
+        wirkung: { mit: -1, off: -1 }, furcht: 1, beleg: "FES-Chronik KPD-Gründungsparteitag; LeMO Spartakusbund" },
       { titel: "Der Polizeipräsident wird abgesetzt", datum: "4. Januar",
         text: "Die preußische Regierung setzt den Berliner Polizeipräsidenten Eichhorn ab, einen USPD-Mann. Hunderttausende gehen auf die Straße.",
-        wirkung: { O: -1, usp: -1 }, beleg: "LeMO – eigene Seite zum Januar 1919 suchen" }
+        wirkung: { O: -1, usp: -1 }, furcht: 1, beleg: "LeMO – eigene Seite zum Januar 1919 suchen" }
     ],
     zuspitzungen: [
       { id: "januar", baustelle: "b3", titel: "Januarunruhen",
         text: "Ein Revolutionsausschuss erklärt eure Regierung für abgesetzt. Bewaffnete besetzen das Zeitungsviertel. Viele Arbeiter wollen aber keinen Kampf, sondern Einigung.",
         beleg: "LeMO Spartakusbund/Freikorps; Jesse/Köhler. Folgetext zu den Morden vom 15.1.: offen (Rob)",
         optionen: [
-          { text: "Verhandeln", vertreten: "USPD-Vermittler, Teile der Berliner Arbeiter", wirkung: { E: 1, usp: 1, off: -2, mit: -1, O: -1 } },
+          { text: "Verhandeln", vertreten: "USPD-Vermittler, Teile der Berliner Arbeiter", wirkung: { E: 1, usp: 1, off: -1, mit: -1, O: -1 } },
           { text: "Regierungstruppen und Freikorps einsetzen", vertreten: "Noske, MSPD-Führung",
             wirkung: { O: 1, off: 1, E: -2, usp: -2, spa: -2, L: -1 },
             kopplung: { zuspitzung: "truppe", option: 1, wirkung: { O: 1 } } }
@@ -194,6 +195,92 @@ export const MONATE = [
         ] }
     ] }
 ];
+
+/* ---------- Zahnräder (Wirkungsmodell, Vorschlag 16.12.2026) ----------
+   Jeden Monat wirken beim Abschließen nacheinander:
+   1. die Regler und die Entscheidungen des Monats (oben),
+   2. KOPPLUNGEN: Entscheidungen, die erst zusammen eine Folge haben,
+   3. RUECKWIRKUNGEN: Werte verändern die Stimmung der Gruppen, und unzufriedene Gruppen verändern die Werte.
+   Bedingungen (alle müssen zutreffen):
+     regler: { id: [erlaubte Stufen] }        wahl: { Zuspitzung: [Optionen] } (gilt ab dieser Entscheidung)
+     werte/akteure: { Kürzel: "<30" oder ">60" }   furcht: "<30" oder ">60"
+   text erscheint im Bericht als Grund. beleg: Arbeitsnotiz. */
+export const KOPPLUNGEN = [
+  { id: "heimfuehrung", wenn: { wahl: { ohl: [1] } }, wirkung: { V: -1, O: -1 },
+    text: "Ohne die Offiziere gerät die Heimkehr der Soldaten durcheinander",
+    beleg: "Konzept 4.5: geordnete Rückführung braucht das alte Offizierskorps (LeMO Ebert-Groener-Pakt)" },
+  { id: "fuehrerlos", wenn: { regler: { haerte: [2], offiziere: [2] } }, wirkung: { O: -1, L: -1 },
+    text: "Ihr setzt auf Militär, habt aber die Offiziere abgelöst: Niemand führt die Truppen",
+    beleg: "Konzept 3: Der Rat hat keine eigene Armee. Logische Kopplung, kein eigener Beleg" },
+  { id: "freikorps", wenn: { wahl: { truppe: [1] } }, wirkung: { O: 1, E: -1, usp: -1, L: -1 },
+    text: "Die Freikorps bringen Ruhe, aber auch Gewalt gegen Arbeiter",
+    beleg: "Konzept 4.5; LeMO Freikorps; Noske und die Freikorps (Cambridge)" },
+  { id: "volkswehr", wenn: { wahl: { truppe: [0] }, regler: { haerte: [2] } }, wirkung: { O: -1 },
+    text: "Die Volkswehr ist klein und kaum ausgebildet. Für harte Einsätze reicht sie nicht",
+    beleg: "Volkswehr und Soldatenräte (HUP) – Stärke prüfen" },
+  { id: "produktion", wenn: { regler: { sozial: [0] }, werte: { V: "<35" } }, wirkung: { V: -1, unt: -1 },
+    text: "Sofort umbauen, während die Produktion stockt: Die Versorgung leidet",
+    beleg: "Sozialisierungskommission 11.12.1918: Voraussetzung ist die Wiederbelebung der Produktion (FES-Chronik)" },
+  { id: "entente", wenn: { regler: { raete: [2] } }, wirkung: { V: -1 },
+    text: "Die Siegermächte sehen eine Räterepublik mit Sorge. Die Blockade wird nicht gelockert",
+    beleg: "Konzept 4.2, Rahmen Außenpolitik – nur vorsichtig, Beleg prüfen" },
+  { id: "ohneAuftrag", wenn: { regler: { raete: [0], wahl: [1] } }, wirkung: { L: -1, msp: -1 },
+    text: "Keine Wahl in Sicht und die Räte haben nichts zu sagen: Wer hat euch beauftragt?",
+    beleg: "Konzept 4.2: Legitimation kommt bis zur Wahl nur aus den Räten (Vollzugsrat, LeMO Rat)" },
+  { id: "doppelterAuftrag", wenn: { regler: { raete: [1], wahl: [0] } }, wirkung: { L: 1 },
+    text: "Die Räte stehen hinter euch, und bald wird gewählt",
+    beleg: "Konzept 4.2; LeMO Rat der Volksbeauftragten (Bestätigung durch den Vollzugsrat)" }
+];
+
+export const RUECKWIRKUNGEN = [
+  // Werte → Gruppen
+  { wenn: { werte: { V: "<30" } }, wirkung: { msp: -1, sol: -1, gew: -1 },
+    text: "Hunger und Kälte", beleg: "Versorgungslage Winter 1918/19 (Blockade, Ernte, Kohle)" },
+  { wenn: { werte: { O: "<30" } }, wirkung: { mit: -1, unt: -1, off: -1 },
+    text: "Angst vor Chaos auf der Straße", beleg: "Konzept 4.1: Ordnung als Interesse von Bürgertum und Offizieren" },
+  { wenn: { werte: { E: "<30" } }, wirkung: { msp: -1, usp: -1, gew: -1 },
+    text: "Die Arbeiterbewegung zerstreitet sich", beleg: "Konzept 4.1: SPD verliert Anhänger an USPD und KPD" },
+  { wenn: { werte: { L: "<30" } }, wirkung: { mit: -1, msp: -1 },
+    text: "Niemand hat euch gewählt", beleg: "Konzept 4.2" },
+  { wenn: { werte: { Vw: "<30" } }, wirkung: { V: -1 },
+    text: "Die Ämter verteilen Lebensmittel und Kohle nicht mehr richtig", beleg: "Beamtentum 1918 (APuZ); Konzept 4.1" },
+  // Gruppen → Werte
+  { wenn: { akteure: { off: "<35" } }, wirkung: { O: -1 },
+    text: "Die Offiziere halten die Truppen nicht mehr zusammen", beleg: "Konzept Leitplanke 8: Druckmittel der OHL ist Entzug von Unterstützung" },
+  { wenn: { akteure: { sol: "<35" } }, wirkung: { O: -1 },
+    text: "Unzufriedene Soldaten und Matrosen ziehen bewaffnet durch die Städte", beleg: "Weihnachtskämpfe (LeMO)" },
+  { wenn: { akteure: { gew: "<35" } }, wirkung: { V: -1 },
+    text: "Streiks legen Betriebe lahm", beleg: "Streikwelle Winter 1918/19 – Beleg prüfen" },
+  { wenn: { akteure: { usp: "<35" } }, wirkung: { E: -1 },
+    text: "Die USPD streitet offen mit der MSPD", beleg: "USPD-Austritt 29.12.1918 (LeMO)" }
+];
+
+/* Spartakus: reale Stärke gering, Furcht vor einem Umsturz hoch (Leitplanke 7).
+   Die Furcht ist ein eigener Wert (0–100), sie wirkt auf Bürgertum, Unternehmer und Offiziere. */
+export const FURCHT = {
+  start: 45,
+  steigt: [
+    { wenn: { akteure: { spa: "<35" } }, um: 1, text: "Spartakus ist wütend und ruft zu Protesten auf" },
+    { wenn: { werte: { O: "<35" } }, um: 1, text: "Unruhe auf der Straße" },
+    { wenn: { regler: { raete: [2] } }, um: 1, text: "Die Räte sollen regieren" }
+  ],
+  sinkt: [
+    { wenn: { werte: { O: ">60" } }, um: 1, text: "Ruhe auf der Straße" }
+  ],
+  folgen: [
+    { wenn: { furcht: ">60", regler: { haerte: [0] } }, wirkung: { mit: -1, unt: -1, off: -1 },
+      text: "Viele fürchten einen Umsturz von links und verlangen ein hartes Vorgehen" }
+  ],
+  beleg: "Leitplanke 7; Rätekongress: kaum ein Dutzend Spartakus-Delegierte (Konzept 4.1); Januarunruhen (LeMO)"
+};
+
+/* Warnungen im Monatsbericht, bevor ein Scheiter-Ende eintritt */
+export const WARNUNGEN = {
+  putsch: "Die Offiziere sind kurz davor, euch die Gefolgschaft zu verweigern.",
+  meuterei: "Die Soldaten und Matrosen gehorchen kaum noch.",
+  links: "Die Linksradikalen rüsten zum Kampf, und auf der Straße ist es unruhig.",
+  handlungsunfaehig: "Ordnung, Anerkennung und Verwaltung brechen gleichzeitig weg."
+};
 
 /* ---------- Scheitern (Konzept 4.6). Schwellen sind Platzhalter. ---------- */
 export const ENDEN = {
