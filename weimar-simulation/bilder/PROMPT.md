@@ -1,174 +1,393 @@
-# Porträts für die Weimar-Simulation: Anleitung und Prompt für das Bildmodell
+# Porträts für die Weimar-Simulation: Prompts für das Bildmodell
 
-Stand: 16.12.2026. Die gezeichneten Figuren in `portraets.js` sind Platzhalter. Sie sollen später durch
-gemalte Bilder ersetzt werden, die Rob mit einem Bildmodell erzeugt.
+Stand: 16.12.2026, angepasst an AIS-Chat mit GPT-Image-1.5. Die gezeichneten Figuren in `portraets.js` sind
+Platzhalter. Sie werden durch gemalte Bilder ersetzt.
 
-## 1. Was gebraucht wird
+## 1. Einstellungen in AIS-Chat
 
-- **24 Bilder:** 8 Gruppen mal 3 Stimmungen (zufrieden, unruhig, verprellt).
-- **Format:** quer, Seitenverhältnis 3:2 (zum Beispiel 1536 × 1024 Pixel). Später verkleinert auf etwa 960 × 640.
-- **Dateinamen:** `<kürzel>-<stimmung>.webp`, zum Beispiel `msp-zufrieden.webp`, `off-verprellt.webp`.
-  Kürzel: `msp`, `usp`, `spa`, `off`, `sol`, `gew`, `unt`, `mit`. JPG geht auch, dann in `content.js`
-  bei `BILDER` die Endung auf `"jpg"` ändern.
-- **Einschalten:** Bilder in diesen Ordner (`weimar-simulation/bilder/`) legen und in `content.js`
-  `BILDER.an` auf `true` setzen.
-- **Vorlagen:** `vorlage-alle.jpg` zeigt alle 24 Platzhalter. In `vorlagen/` liegt jede Gruppe einzeln
-  (`msp.jpg` usw.). Die Vorlagen zeigen nur Aufbau, Figur und Hintergrund, **nicht** den gewünschten Stil.
+- **Modell:** GPT-Image-1.5
+- **Bildstil:** „Kein Stil“. Den Stil beschreibt der Prompt selbst; ein voreingestellter Stil würde ihn überlagern.
+- **Format:** Querformat, wenn es angeboten wird (3:2). Gibt es nur „Quadratisch“, geht das auch.
+  Dann muss der Kopf aber genau in der Bildmitte liegen, weil das Spiel oben und unten viel abschneidet.
 
-### Bildausschnitt (wichtig)
+## 2. Ablauf
 
-Das Spiel schneidet die Bilder je nach iPad-Lage unterschiedlich zu: quer oben und unten (bis 1,85:1),
-hochkant links und rechts (bis 1,15:1). Darum:
+Es sind 24 Bilder: 8 Gruppen mal 3 Gesichtsausdrücke. Unten steht für jedes Bild ein fertiger Prompt.
+Jeder Prompt ist vollständig: Man kopiert den ganzen Kasten und klickt auf „Bild generieren“.
 
-- Kopf und Schultern **mittig**; der Kopf liegt im mittleren Drittel der Bildbreite.
-- Hutoberkante nicht höher als 15 % vom oberen Rand, Kinn bei etwa 55–60 % der Bildhöhe.
-- Wichtiges nur im mittleren Bereich (etwa 60 % der Breite, 70 % der Höhe). Der Rand ist Hintergrund.
-- Kein Rahmen, keine Schrift im Bild. Rahmen und Namen setzt das Spiel selbst.
+1. Pro Gruppe zuerst das Bild **zufrieden** erzeugen und speichern.
+2. Für **unruhig** und **verprellt** dieses Bild über die Büroklammer anhängen und dann den Prompt
+   einfügen. So bleibt es dieselbe Person. Klappt das Anhängen nicht, den ersten Satz („Es ist dieselbe
+   Person wie im angehängten Bild …“) weglassen. Dann sieht die Person aber etwas anders aus.
+3. Tipp: Zuerst eine Gruppe ganz durchspielen (zum Beispiel `gew`). Erst wenn der Stil gefällt, die anderen machen.
+4. Speichern unter dem Namen über dem Kasten, zum Beispiel `gew-zufrieden.png`.
 
-## 2. Empfohlener Ablauf (damit die drei Gesichter zusammenpassen)
+## 3. Einbau ins Spiel
 
-1. **Stil festlegen:** Erst eine Figur erzeugen (am besten `gew-zufrieden`), bis der Stil passt.
-   Dieses Bild dann bei allen weiteren Figuren als Stilreferenz mitgeben, wenn das Modell das kann.
-2. **Pro Gruppe:** Zuerst die Stimmung „zufrieden“ mit Teil A (Stil) + Teil B (Figur) + Teil C (zufrieden).
-3. **Die anderen beiden Stimmungen nicht neu erzeugen, sondern das Bild bearbeiten lassen**
-   (Bildbearbeitung oder „Edit“ mit dem fertigen Bild als Eingabe), mit Teil D. Sonst ändern sich Gesicht,
-   Kleidung und Hintergrund, und man erkennt die Figur nicht wieder.
-4. Prüfen (Abschnitt 5), umbenennen, verkleinern, in den Ordner legen.
+- Die 24 Dateien in diesen Ordner (`weimar-simulation/bilder/`) legen.
+- In `content.js` bei `BILDER` die Endung eintragen (`"png"`, `"jpg"` oder `"webp"`) und `an: true` setzen.
+- Die Bilder sind groß (oft 2–3 MB). Für schnelles Laden auf den iPads verkleinere ich sie gern auf etwa
+  960 × 640 Pixel. Die Originale einfach in den Ordner legen und Bescheid geben.
+- Zum Vergleich: `vorlage-alle.jpg` zeigt alle 24 Platzhalter, `vorlagen/` jede Gruppe einzeln.
+  Sie zeigen nur Aufbau und Inhalt, nicht den gewünschten Stil. Man muss sie nicht mitgeben.
+- Offen: Soll die Bürgerliche Mitte eine Frau sein (zum Beispiel eine Lehrerin, die sich 1919 in einer liberalen
+  Partei engagiert)? Dann schreibe ich die drei Prompts für `mit` um.
 
-Die Prompts sind auf Englisch, weil die meisten Bildmodelle damit genauer arbeiten.
+## Die 24 Prompts
 
----
+### msp – MSPD-Basis
 
-## Teil A: Stil (bei jedem Bild voranstellen)
+**`msp-zufrieden`**
 
 ```
-A painted character portrait for a historical strategy game set in Berlin, November 1918 to January 1919
-(the German Revolution, the first weeks of the Weimar Republic). Style: a hand-painted digital illustration
-in the manner of late-19th / early-20th-century oil painting, like the character portraits in grand strategy
-games — visible soft brushwork, slightly muted, earthy colour palette (umber, slate blue, field grey, ochre,
-dark red accents), warm low winter-evening light from the left, gentle rim light, soft painterly background
-that stays clearly less detailed than the figure. It must read unmistakably as a painting, not as a photograph.
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
 
-Composition: landscape format 3:2. One single person, shown from the chest up, centred, facing the viewer
-in a slight three-quarter view, eyes looking towards the viewer. The head sits in the middle third of the
-image width; top of the head or hat no higher than 15% below the top edge; chin at about 55–60% of the height.
-Keep all important details within the central 60% of the width. The background fills the whole image.
+Die Person: eine Arbeiterin von etwa 35 Jahren, Mitglied der Sozialdemokratischen Partei (MSPD) in Berlin. Sie trägt einen dunklen blaugrauen Wollmantel über einer hochgeschlossenen hellen Bluse und einen schlichten Filzhut mit schmaler Krempe; die Haare sind hochgesteckt. Am Mantel steckt eine kleine rote Nelke. Ihr Gesicht ist ruhig, vernünftig und entschlossen, ein wenig müde von den Kriegsjahren.
 
-The person is a typical, dignified representative of a social group, not a famous individual and not a
-caricature. Realistic proportions, natural skin texture, period-correct clothing and hairstyle (1918).
-No text, no letters, no numbers, no logos, no frame, no border, no signature, no watermark.
+Hintergrund: eine Berliner Straße mit hohen Mietshäusern in der Abenddämmerung im Winter, Gaslaternen, einige unscharfe Passanten.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
 ```
 
-## Teil B: die acht Figuren
-
-**msp – MSPD-Basis** (eine Frau; bewusst, wegen des Frauenwahlrechts 1918)
-```
-A working-class woman of about 35, a member of the Social Democratic Party (majority SPD) in Berlin. Tidy,
-practical clothes: a dark blue-grey wool coat over a high-collared light blouse, a simple felt hat with a
-narrow brim, hair pinned up. A small red carnation pinned to her coat. Calm, sensible, determined face,
-tired from the war years. Background: a Berlin tenement street (Mietskasernen) at dusk in winter, gas lamps,
-a few blurred passers-by.
-```
-
-**usp – USPD**
-```
-A man of about 45, a functionary of the Independent Social Democrats (USPD), a former teacher or editor.
-Round wire-rimmed glasses, a neat dark moustache, short side-parted hair, a worn dark grey three-piece suit,
-white stiff collar, a dark red tie. Thoughtful, intellectual, a little impatient. Background: a smoky,
-crowded meeting hall with silhouettes of listeners and wooden benches, warm lamplight.
-```
-
-**spa – Spartakus und Linksradikale**
-```
-A young man of about 25, a radical left-wing activist of the Spartacus League, a former factory worker and
-soldier. Flat cloth cap, a plain field-grey army tunic with all insignia removed, a red scarf knotted at
-the neck, short hair, clean-shaven. Energetic, idealistic, defiant posture. No weapon. Background: a street
-demonstration in Berlin with blurred red flags without symbols or writing and a crowd, cold grey winter light
-with a reddish glow.
-```
-
-**off – Offiziere**
-```
-A senior Prussian army officer of about 55 (a colonel of the old imperial army, late 1918). Field-grey
-uniform tunic (model 1915) with a standing collar and subtle red piping, a field-grey peaked cap with a
-red band and two small round cockades, a short grey moustache, upright military bearing. A small black-and-white
-ribbon in the buttonhole (Iron Cross ribbon). No spiked helmet, no weapon drawn. Background: the courtyard of a
-Berlin barracks in grey winter light, brick buildings, a flagpole without a flag.
-```
-
-**sol – Soldaten und Matrosen**
-```
-A young navy sailor of about 22, a member of a sailors' council in November 1918. Dark navy-blue sailor's
-uniform with a wide collar with white stripes and a black neckerchief, a round sailor's cap (no readable
-writing on the cap ribbon), a red armband on the upper arm (sign of the soldiers' and sailors' councils).
-Open, self-confident face. Behind him, slightly blurred, a soldier in a field-grey greatcoat. Background:
-a grey harbour with warships and cranes in the mist (Kiel), or a Berlin street.
-```
-
-**gew – Gewerkschaften**
-```
-A trade union official of about 50, a skilled metal worker by origin. Full, slightly greying beard, flat cap,
-a dark waistcoat over a collarless shirt with rolled-up sleeves, a watch chain. Strong, experienced,
-pragmatic face. Background: a large factory with chimneys and smoke at dusk, workers' silhouettes at the gate.
-```
-
-**unt – Unternehmer**
-```
-An industrialist of about 60, the owner of a large engineering works. Grey hair, a neatly trimmed grey
-moustache, a dark three-piece suit with a high stiff wing collar and a dark silk tie, a gold watch chain.
-Serious, self-assured, worried. No top hat, no cigar, no exaggerated features — a dignified businessman,
-not a propaganda caricature. Background: a wood-panelled office with a large window showing factory halls
-and chimneys in the distance.
-```
-
-**mit – Bürgerliche Mitte**
-```
-A middle-class man of about 45, a lawyer or civil servant, a supporter of a liberal or Catholic centre party.
-A bowler hat, round glasses, a trimmed moustache, a brown overcoat over a suit with a white collar and tie.
-Respectable, cautious, worried about order. Background: a neoclassical public building with columns
-(a parliament or ministry) in winter evening light.
-```
-
-> **Variante für „mit“ (Entscheidung von Rob offen):** Statt des Mannes eine Frau, etwa eine Lehrerin von
-> 40 Jahren, die sich 1919 für eine liberale Partei engagiert, zum Beispiel: „A middle-class woman of about
-> 40, a teacher, active in a liberal party in 1919. A dark wide-brimmed hat, a high-collared blouse with a
-> brooch, a tailored dark coat …“ (Hintergrund wie oben).
-
-## Teil C: Stimmung beim ersten Bild
+**`msp-unruhig`** (Bild `msp-zufrieden` anhängen)
 
 ```
-Facial expression: content and reassured — a slight, confident smile, relaxed eyebrows, open friendly eyes,
-relaxed shoulders. Subtle, not grinning.
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: eine Arbeiterin von etwa 35 Jahren, Mitglied der Sozialdemokratischen Partei (MSPD) in Berlin. Sie trägt einen dunklen blaugrauen Wollmantel über einer hochgeschlossenen hellen Bluse und einen schlichten Filzhut mit schmaler Krempe; die Haare sind hochgesteckt. Am Mantel steckt eine kleine rote Nelke. Ihr Gesicht ist ruhig, vernünftig und entschlossen, ein wenig müde von den Kriegsjahren.
+
+Hintergrund: eine Berliner Straße mit hohen Mietshäusern in der Abenddämmerung im Winter, Gaslaternen, einige unscharfe Passanten.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
 ```
 
-## Teil D: die beiden anderen Stimmungen (als Bildbearbeitung des fertigen Bildes)
-
-**unruhig**
-```
-Edit this image. Keep the person, face shape, age, clothing, hat, pose, lighting, background and painting
-style exactly the same. Change ONLY the facial expression to: uneasy and sceptical — eyebrows slightly
-drawn together, lips pressed into a flat line, a wary, doubtful look, slightly raised shoulders. Subtle and
-dignified, not exaggerated.
-```
-
-**verprellt**
-```
-Edit this image. Keep the person, face shape, age, clothing, hat, pose, lighting, background and painting
-style exactly the same. Change ONLY the facial expression to: angry and disappointed — eyebrows pulled down
-and together, a vertical frown line, mouth turned down, jaw tense, a hard, reproachful look. Clearly
-displeased but not shouting, no violence, no caricature.
-```
-
-## Negativ-Prompt (für Modelle mit eigenem Feld, z. B. Stable Diffusion oder Flux)
+**`msp-verprellt`** (Bild `msp-zufrieden` anhängen)
 
 ```
-photograph, photorealistic photo, 3d render, anime, cartoon, caricature, comic, exaggerated features,
-ethnic stereotype, text, letters, writing, logo, watermark, signature, frame, border, multiple people in
-focus, weapon pointed, blood, violence, swastika, nazi symbols, modern clothing, modern objects, distorted
-hands, extra fingers, cropped head
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: eine Arbeiterin von etwa 35 Jahren, Mitglied der Sozialdemokratischen Partei (MSPD) in Berlin. Sie trägt einen dunklen blaugrauen Wollmantel über einer hochgeschlossenen hellen Bluse und einen schlichten Filzhut mit schmaler Krempe; die Haare sind hochgesteckt. Am Mantel steckt eine kleine rote Nelke. Ihr Gesicht ist ruhig, vernünftig und entschlossen, ein wenig müde von den Kriegsjahren.
+
+Hintergrund: eine Berliner Straße mit hohen Mietshäusern in der Abenddämmerung im Winter, Gaslaternen, einige unscharfe Passanten.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
 ```
 
-## 5. Prüfliste vor dem Einbau
+### usp – USPD
+
+**`usp-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren, Funktionär der Unabhängigen Sozialdemokraten (USPD), früher Lehrer oder Redakteur. Runde Brille mit dünnem Drahtgestell, gepflegter dunkler Schnurrbart, kurzes, seitlich gescheiteltes Haar, ein abgetragener dunkelgrauer Anzug mit Weste, weißer steifer Kragen, dunkelrote Krawatte. Er wirkt nachdenklich, gebildet und etwas ungeduldig.
+
+Hintergrund: ein verrauchter, voller Versammlungssaal mit Holzbänken und den Umrissen vieler Zuhörer im warmen Lampenlicht.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`usp-unruhig`** (Bild `usp-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren, Funktionär der Unabhängigen Sozialdemokraten (USPD), früher Lehrer oder Redakteur. Runde Brille mit dünnem Drahtgestell, gepflegter dunkler Schnurrbart, kurzes, seitlich gescheiteltes Haar, ein abgetragener dunkelgrauer Anzug mit Weste, weißer steifer Kragen, dunkelrote Krawatte. Er wirkt nachdenklich, gebildet und etwas ungeduldig.
+
+Hintergrund: ein verrauchter, voller Versammlungssaal mit Holzbänken und den Umrissen vieler Zuhörer im warmen Lampenlicht.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`usp-verprellt`** (Bild `usp-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren, Funktionär der Unabhängigen Sozialdemokraten (USPD), früher Lehrer oder Redakteur. Runde Brille mit dünnem Drahtgestell, gepflegter dunkler Schnurrbart, kurzes, seitlich gescheiteltes Haar, ein abgetragener dunkelgrauer Anzug mit Weste, weißer steifer Kragen, dunkelrote Krawatte. Er wirkt nachdenklich, gebildet und etwas ungeduldig.
+
+Hintergrund: ein verrauchter, voller Versammlungssaal mit Holzbänken und den Umrissen vieler Zuhörer im warmen Lampenlicht.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### spa – Spartakus und Linksradikale
+
+**`spa-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Mann von etwa 25 Jahren, Aktivist des Spartakusbundes, früher Fabrikarbeiter und Soldat. Er trägt eine flache Schirmmütze aus Stoff, eine schlichte feldgraue Uniformjacke ohne Abzeichen und einen roten Schal um den Hals; kurzes Haar, glatt rasiert. Er wirkt energisch, idealistisch und trotzig. Er hält nichts in den Händen.
+
+Hintergrund: eine Demonstration in einer Berliner Straße, unscharfe rote Fahnen ohne Zeichen und eine Menschenmenge, kaltes graues Winterlicht mit rötlichem Schimmer.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`spa-unruhig`** (Bild `spa-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Mann von etwa 25 Jahren, Aktivist des Spartakusbundes, früher Fabrikarbeiter und Soldat. Er trägt eine flache Schirmmütze aus Stoff, eine schlichte feldgraue Uniformjacke ohne Abzeichen und einen roten Schal um den Hals; kurzes Haar, glatt rasiert. Er wirkt energisch, idealistisch und trotzig. Er hält nichts in den Händen.
+
+Hintergrund: eine Demonstration in einer Berliner Straße, unscharfe rote Fahnen ohne Zeichen und eine Menschenmenge, kaltes graues Winterlicht mit rötlichem Schimmer.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`spa-verprellt`** (Bild `spa-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Mann von etwa 25 Jahren, Aktivist des Spartakusbundes, früher Fabrikarbeiter und Soldat. Er trägt eine flache Schirmmütze aus Stoff, eine schlichte feldgraue Uniformjacke ohne Abzeichen und einen roten Schal um den Hals; kurzes Haar, glatt rasiert. Er wirkt energisch, idealistisch und trotzig. Er hält nichts in den Händen.
+
+Hintergrund: eine Demonstration in einer Berliner Straße, unscharfe rote Fahnen ohne Zeichen und eine Menschenmenge, kaltes graues Winterlicht mit rötlichem Schimmer.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### off – Offiziere
+
+**`off-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein preußischer Offizier von etwa 55 Jahren, ein Oberst des alten kaiserlichen Heeres. Feldgraue Uniformjacke mit Stehkragen und feiner roter Paspelierung, feldgraue Schirmmütze mit rotem Band und zwei kleinen runden Kokarden, kurzer grauer Schnurrbart, aufrechte, strenge Haltung. Im Knopfloch ein schmales schwarz-weißes Ordensband. Kein Helm.
+
+Hintergrund: der Hof einer Berliner Kaserne aus Backstein in grauem Winterlicht, ein Fahnenmast ohne Fahne.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`off-unruhig`** (Bild `off-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein preußischer Offizier von etwa 55 Jahren, ein Oberst des alten kaiserlichen Heeres. Feldgraue Uniformjacke mit Stehkragen und feiner roter Paspelierung, feldgraue Schirmmütze mit rotem Band und zwei kleinen runden Kokarden, kurzer grauer Schnurrbart, aufrechte, strenge Haltung. Im Knopfloch ein schmales schwarz-weißes Ordensband. Kein Helm.
+
+Hintergrund: der Hof einer Berliner Kaserne aus Backstein in grauem Winterlicht, ein Fahnenmast ohne Fahne.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`off-verprellt`** (Bild `off-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein preußischer Offizier von etwa 55 Jahren, ein Oberst des alten kaiserlichen Heeres. Feldgraue Uniformjacke mit Stehkragen und feiner roter Paspelierung, feldgraue Schirmmütze mit rotem Band und zwei kleinen runden Kokarden, kurzer grauer Schnurrbart, aufrechte, strenge Haltung. Im Knopfloch ein schmales schwarz-weißes Ordensband. Kein Helm.
+
+Hintergrund: der Hof einer Berliner Kaserne aus Backstein in grauem Winterlicht, ein Fahnenmast ohne Fahne.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### sol – Soldaten und Matrosen
+
+**`sol-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Matrose von etwa 22 Jahren, Mitglied eines Matrosenrats im November 1918. Dunkelblaue Matrosenuniform mit breitem Kragen mit weißen Streifen und schwarzem Halstuch, runde Matrosenmütze mit glattem schwarzem Band, eine rote Armbinde am Oberarm. Offenes, selbstbewusstes Gesicht. Hinter ihm, unscharf, ein Soldat im feldgrauen Mantel.
+
+Hintergrund: ein grauer Hafen im Dunst mit Kriegsschiffen und Kränen.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`sol-unruhig`** (Bild `sol-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Matrose von etwa 22 Jahren, Mitglied eines Matrosenrats im November 1918. Dunkelblaue Matrosenuniform mit breitem Kragen mit weißen Streifen und schwarzem Halstuch, runde Matrosenmütze mit glattem schwarzem Band, eine rote Armbinde am Oberarm. Offenes, selbstbewusstes Gesicht. Hinter ihm, unscharf, ein Soldat im feldgrauen Mantel.
+
+Hintergrund: ein grauer Hafen im Dunst mit Kriegsschiffen und Kränen.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`sol-verprellt`** (Bild `sol-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein junger Matrose von etwa 22 Jahren, Mitglied eines Matrosenrats im November 1918. Dunkelblaue Matrosenuniform mit breitem Kragen mit weißen Streifen und schwarzem Halstuch, runde Matrosenmütze mit glattem schwarzem Band, eine rote Armbinde am Oberarm. Offenes, selbstbewusstes Gesicht. Hinter ihm, unscharf, ein Soldat im feldgrauen Mantel.
+
+Hintergrund: ein grauer Hafen im Dunst mit Kriegsschiffen und Kränen.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### gew – Gewerkschaften
+
+**`gew-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Gewerkschaftsfunktionär von etwa 50 Jahren, gelernter Metallarbeiter. Voller, leicht ergrauter Bart, flache Schirmmütze, dunkle Weste über einem kragenlosen Hemd mit hochgekrempelten Ärmeln, eine Uhrkette. Er wirkt kräftig, erfahren und pragmatisch.
+
+Hintergrund: eine große Fabrik mit Schornsteinen und Rauch in der Abenddämmerung, am Tor die Umrisse von Arbeitern.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`gew-unruhig`** (Bild `gew-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Gewerkschaftsfunktionär von etwa 50 Jahren, gelernter Metallarbeiter. Voller, leicht ergrauter Bart, flache Schirmmütze, dunkle Weste über einem kragenlosen Hemd mit hochgekrempelten Ärmeln, eine Uhrkette. Er wirkt kräftig, erfahren und pragmatisch.
+
+Hintergrund: eine große Fabrik mit Schornsteinen und Rauch in der Abenddämmerung, am Tor die Umrisse von Arbeitern.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`gew-verprellt`** (Bild `gew-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Gewerkschaftsfunktionär von etwa 50 Jahren, gelernter Metallarbeiter. Voller, leicht ergrauter Bart, flache Schirmmütze, dunkle Weste über einem kragenlosen Hemd mit hochgekrempelten Ärmeln, eine Uhrkette. Er wirkt kräftig, erfahren und pragmatisch.
+
+Hintergrund: eine große Fabrik mit Schornsteinen und Rauch in der Abenddämmerung, am Tor die Umrisse von Arbeitern.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### unt – Unternehmer
+
+**`unt-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Industrieller von etwa 60 Jahren, Besitzer einer großen Maschinenfabrik. Graues Haar, sorgfältig gestutzter grauer Schnurrbart, dunkler dreiteiliger Anzug mit hohem steifem Eckenkragen und dunkler Seidenkrawatte, goldene Uhrkette. Er wirkt ernst, selbstsicher und besorgt. Ohne Hut, ohne Zigarre, ohne übertriebene Gesichtszüge: ein würdevoller Geschäftsmann.
+
+Hintergrund: ein holzgetäfeltes Büro mit einem großen Fenster, durch das man in der Ferne Fabrikhallen und Schornsteine sieht.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`unt-unruhig`** (Bild `unt-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Industrieller von etwa 60 Jahren, Besitzer einer großen Maschinenfabrik. Graues Haar, sorgfältig gestutzter grauer Schnurrbart, dunkler dreiteiliger Anzug mit hohem steifem Eckenkragen und dunkler Seidenkrawatte, goldene Uhrkette. Er wirkt ernst, selbstsicher und besorgt. Ohne Hut, ohne Zigarre, ohne übertriebene Gesichtszüge: ein würdevoller Geschäftsmann.
+
+Hintergrund: ein holzgetäfeltes Büro mit einem großen Fenster, durch das man in der Ferne Fabrikhallen und Schornsteine sieht.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`unt-verprellt`** (Bild `unt-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Industrieller von etwa 60 Jahren, Besitzer einer großen Maschinenfabrik. Graues Haar, sorgfältig gestutzter grauer Schnurrbart, dunkler dreiteiliger Anzug mit hohem steifem Eckenkragen und dunkler Seidenkrawatte, goldene Uhrkette. Er wirkt ernst, selbstsicher und besorgt. Ohne Hut, ohne Zigarre, ohne übertriebene Gesichtszüge: ein würdevoller Geschäftsmann.
+
+Hintergrund: ein holzgetäfeltes Büro mit einem großen Fenster, durch das man in der Ferne Fabrikhallen und Schornsteine sieht.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+### mit – Bürgerliche Mitte
+
+**`mit-zufrieden`**
+
+```
+Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren aus dem Bürgertum, Rechtsanwalt oder Beamter, Anhänger einer liberalen Partei. Melone (runder steifer Hut), runde Brille, gestutzter Schnurrbart, brauner Mantel über einem Anzug mit weißem Kragen und Krawatte. Er wirkt anständig, vorsichtig und um Ordnung besorgt.
+
+Hintergrund: ein klassizistisches öffentliches Gebäude mit Säulen im Abendlicht eines Wintertages.
+
+Gesichtsausdruck: zufrieden und beruhigt – ein leichtes, zuversichtliches Lächeln, entspannte Augenbrauen, offener freundlicher Blick, lockere Schultern. Dezent, kein breites Grinsen.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`mit-unruhig`** (Bild `mit-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren aus dem Bürgertum, Rechtsanwalt oder Beamter, Anhänger einer liberalen Partei. Melone (runder steifer Hut), runde Brille, gestutzter Schnurrbart, brauner Mantel über einem Anzug mit weißem Kragen und Krawatte. Er wirkt anständig, vorsichtig und um Ordnung besorgt.
+
+Hintergrund: ein klassizistisches öffentliches Gebäude mit Säulen im Abendlicht eines Wintertages.
+
+Gesichtsausdruck: unruhig und skeptisch – die Augenbrauen leicht zusammengezogen, die Lippen zu einer geraden Linie gepresst, ein vorsichtiger, zweifelnder Blick, die Schultern leicht hochgezogen. Dezent, nicht übertrieben.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+**`mit-verprellt`** (Bild `mit-zufrieden` anhängen)
+
+```
+Es ist dieselbe Person wie im angehängten Bild: gleiches Gesicht, gleiches Alter, gleiche Kleidung, gleiche Haltung, gleicher Hintergrund, gleiches Licht und gleicher Malstil. Nur der Gesichtsausdruck ist anders. Ein gemaltes Porträt im Querformat, wie ein Ölgemälde aus der Zeit um 1910: weiche, sichtbare Pinselstriche, gedämpfte erdige Farben (Umbra, Schieferblau, Feldgrau, Ocker, wenige dunkelrote Akzente), warmes, tiefes Abendlicht im Winter von links, ein feines Streiflicht an der Kontur. Das Bild sieht eindeutig gemalt aus, nicht wie ein Foto. Genau eine Person, von der Brust an aufwärts, in der Bildmitte, leicht schräg zum Betrachter gedreht, der Blick geht zum Betrachter. Der Kopf steht im mittleren Drittel der Bildbreite; über dem Kopf bleibt etwas Hintergrund frei, das Kinn liegt etwas unterhalb der Bildmitte. Links und rechts der Person ist nur Hintergrund. Der Hintergrund füllt das ganze Bild, ist weicher und weniger detailliert gemalt als die Person.
+
+Die Person: ein Mann von etwa 45 Jahren aus dem Bürgertum, Rechtsanwalt oder Beamter, Anhänger einer liberalen Partei. Melone (runder steifer Hut), runde Brille, gestutzter Schnurrbart, brauner Mantel über einem Anzug mit weißem Kragen und Krawatte. Er wirkt anständig, vorsichtig und um Ordnung besorgt.
+
+Hintergrund: ein klassizistisches öffentliches Gebäude mit Säulen im Abendlicht eines Wintertages.
+
+Gesichtsausdruck: verärgert und enttäuscht – die Augenbrauen nach unten und zusammengezogen, eine senkrechte Falte zwischen den Augen, die Mundwinkel nach unten, der Kiefer angespannt, ein harter, vorwurfsvoller Blick. Deutlich unzufrieden, aber ruhig: kein Schreien, keine Gewalt.
+
+Die Person ist ein würdevoller, typischer Vertreter ihrer Gruppe, keine bekannte historische Persönlichkeit und keine Karikatur: natürliche Proportionen, Kleidung und Frisur wie in Berlin im Winter 1918/19. Im Bild gibt es keine Schrift, keine Buchstaben, keine Zahlen, keine Wappen oder Embleme außer den beschriebenen, keine Waffen, keinen Rahmen und keine Signatur.
+```
+
+## 4. Prüfliste vor dem Einbau
 
 - **Darstellung, keine Quelle:** Wirkt das Bild klar gemalt? Ein fotoähnliches Bild könnten Schülerinnen und
   Schüler für ein historisches Foto halten. Dann neu erzeugen.
