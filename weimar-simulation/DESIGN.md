@@ -271,6 +271,15 @@ Das ist nur ein vorsichtiger Vorschlag. Zuerst wird die Simulation gebaut, die d
 2. **Ereigniskatalog** (Phase 1 im Entwurf: `ereigniskatalog.md`) mit fachlichem Beleg je Ereignis und **Wirkungstabelle** (für Phase 1 und für die Entscheidungen in Phase 2).
 3. Erst danach der Prototyp.
 
+## 9a. Rückmeldung zum Ereigniskatalog (16.12.2026)
+
+- **Worterklärungen** [beschlossen]: Fachsprachlich schwierige Wörter sind leicht unterstrichelt. Wer darauf tippt, sieht eine kurze Erklärung: so kurz wie möglich, so ausführlich wie nötig, **höchstens drei Sätze**. Gilt für alle Texte der Simulation.
+- **Lagemeldungen ohne Entscheidung** [beschlossen]: Ereignisse, die nur die Rahmenbedingungen ändern (z. B. Verlängerung des Waffenstillstands), sind erwünscht. Sie zeigen, dass äußere Umstände den Handlungsspielraum begrenzen.
+- **Zahl der Optionen** [beschlossen]: nicht immer drei. Es gibt so viele Optionen, wie die Fachwissenschaft als damalige Spielräume belegt.
+- **„Streik in Berlin“** [beschlossen]: gestrichen.
+- **Sozialisierungskommission (E4)** [beschlossen]: in der Entwurfsfassung für die SuS viel zu komplex.
+- **Grundsatz** [offen, Neuansatz nötig]: Der Katalog ist für Einsteiger zu komplex. Ereignisketten mit Voraussetzungen bewegen sich ins Ahistorische. Die Simulation muss stärker abstrahieren, ohne historisch falsch zu werden und ohne die Lernziele zu verlieren. Rob denkt an gleichzeitige „Baustellen“ statt aufeinanderfolgender Ereignisse.
+
 ## 10. Offene Punkte
 
 **Entschieden** (nicht mehr offen): die ersten drei Entscheidungen in Phase 2 (Flagge als Erweiterung), keine Hypothek aus Phase 1, Ende des Spiels mit der Abstimmung über die Verfassung, Übergang von Phase 1 zu Phase 2 mit Rückmeldung „Wahl durchgeführt", Januarunruhen als Pflichtereignis, Gestaltungsziel „komplex, aber iPad-tauglich", USPD-Austritt am 29.12.1918, Fachdidaktik passt, Lehrplanwortlaut geprüft, Scheitern in Phase 1 als einziges Ende ohne Gewinnen (siehe 4.6), Zentrum mit 91 Sitzen, Sozialisierung als Regler plus Ereignisse im Grundsatz.
