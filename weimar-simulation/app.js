@@ -3,15 +3,27 @@
    fünf Schieberegler · Kartenhand mit den Zuspitzungen. Logik in logik.js, Inhalte in content.js. */
 
 import { esc, openSheet, closeSheet } from "../shared/ui.js";
-import { AKTEURE, WERTE, BAUSTELLEN, MONATE, AUSGANGSLAGE, ENDEN, WAHLERGEBNIS, GLOSSAR } from "./content.js";
+import { AKTEURE, WERTE, BAUSTELLEN, MONATE, AUSGANGSLAGE, ENDEN, WAHLERGEBNIS, GLOSSAR, BILDER } from "./content.js";
 import { neuesSpiel, anwenden, stimmung, offeneZuspitzungen, optionenVon, meldungText } from "./logik.js";
-import { portraet, zeichen } from "./portraets.js";
+import { portraet as gezeichnet, zeichen } from "./portraets.js";
 
 const SPEICHER = "weimar-simulation-phase1";
 const app = document.getElementById("app");
 const REGLER = BAUSTELLEN.flatMap(b => b.regler.map(r => ({ ...r, baustelle: b })));
 let spiel = laden() || neuesSpiel();
 let offeneKarte = null;
+
+/* Reglerform: „schieber“ (Schieberegler) oder „hebel“ (Hebelpult mit großen Stufen-Tafeln).
+   Wählbar unter Optionen oder mit ?regler=hebel in der Adresse. */
+const ANSICHT = "weimar-simulation-regler";
+let reglerform = new URLSearchParams(location.search).get("regler") || sessionStorage.getItem(ANSICHT) || "schieber";
+
+/* Porträt: eigene Bilder (bilder/<id>-<stimmung>.<endung>), sonst die gezeichneten Platzhalter */
+function portraet(id, st, praefix) {
+  if (BILDER?.an) return `<img src="${BILDER.ordner}${id}-${st}.${BILDER.endung}" alt="" draggable="false">`;
+  return gezeichnet(id, st, praefix);
+}
+const medaillon = k => `<span class="medaillon">${zeichen(k)}</span>`;
 
 function laden() { try { return JSON.parse(sessionStorage.getItem(SPEICHER)); } catch { return null; } }
 function speichern() { sessionStorage.setItem(SPEICHER, JSON.stringify(spiel)); }
@@ -41,8 +53,8 @@ function infobalken() {
       <div class="monat">${spiel.phase === "start" ? "Winter 1918/19" : esc(MONATE[Math.min(spiel.monat, 2)].titel)}</div>
       <ol class="zeitleiste">${schritte.map((s, i) => `<li class="${i < jetzt ? "vorbei" : i === jetzt ? "jetzt" : ""}">${s}</li>`).join("")}</ol></div>
     <div class="werte">${WERTE.map(w => `<button class="wert ${spiel.werte[w.id] < 25 ? "tief" : ""}" data-act="wert" data-id="${w.id}">
-      ${zeichen(w.id)}<span class="wname">${esc(w.name)}</span>
-      <span class="wbalken"><i style="width:${spiel.werte[w.id]}%"></i></span></button>`).join("")}</div>
+      ${medaillon(w.id)}<span class="wtext"><span class="wname">${esc(w.name)}</span>
+      <span class="balken"><i style="width:${spiel.werte[w.id]}%"></i></span></span></button>`).join("")}</div>
     <button class="optionen" data-act="optionen" aria-label="Optionen"><span>Optionen</span><i></i><i></i><i></i></button>
   </header>`;
 }
@@ -53,11 +65,11 @@ function akteurKarte(a) {
   const zeile = spiel.phase === "rueckblick" || spiel.phase === "ende" ? spiel.rueckblick?.akteure.find(z => z.id === a.id) : null;
   const delta = zeile && zeile.delta ? `<span class="delta ${zeile.delta > 0 ? "plus" : "minus"}">${zeile.delta > 0 ? "▲" : "▼"} ${Math.abs(zeile.delta)}</span>` : "";
   const raus = a.id === "usp" && !spiel.uspdImRat ? `<span class="raus">nicht mehr im Rat</span>` : "";
-  return `<button class="akteur ${st}" data-act="akteur" data-id="${a.id}">
+  return `<button class="akteur paneel ${st}" data-act="akteur" data-id="${a.id}">
     <span class="schild">${esc(a.name)}</span>
     <span class="bild">${portraet(a.id, st)}${delta}${raus}</span>
     <span class="plakette"><span class="wort">${st}</span>
-      <span class="zustimmung" aria-label="Zustimmung"><i style="width:${wert}%"></i></span></span>
+      <span class="balken" aria-label="Zustimmung"><i style="width:${wert}%"></i></span></span>
   </button>`;
 }
 
@@ -67,8 +79,16 @@ function reglerKarte(r) {
   const n = r.stufen.length, wert = spiel.regler[r.id];
   const gesperrt = !!spiel.gesperrt[r.id];
   const aktiv = spiel.phase === "tisch" && !gesperrt;
-  return `<div class="regler ${aktiv ? "aktiv" : ""} ${gesperrt ? "gesperrt" : ""}">
-    <div class="rname">${txt(r.kurzname || r.name)}${gesperrt ? ` <span class="schloss">festgelegt</span>` : ""}</div>
+  const kopf = `<div class="rname">${txt(r.kurzname || r.name)}${gesperrt ? ` <span class="schloss">festgelegt</span>` : ""}</div>`;
+  if (reglerform === "hebel") return `<div class="regler hebel paneel ${aktiv ? "aktiv" : ""} ${gesperrt ? "gesperrt" : ""}">
+    ${kopf}
+    <div class="hebelfeld" data-regler="${r.id}" data-n="${n}">
+      <span class="hzone"></span><span class="hschiene"></span><span class="hgriff"></span>
+      <div class="tafeln">${r.kurz.map((k, i) => `<button class="tafel ${i === wert ? "an" : ""}" data-act="stufe" data-id="${r.id}" data-s="${i}" ${aktiv ? "" : "disabled"}>${esc(k)}</button>`).join("")}</div>
+    </div>
+  </div>`;
+  return `<div class="regler paneel ${aktiv ? "aktiv" : ""} ${gesperrt ? "gesperrt" : ""}">
+    ${kopf}
     <div class="schiene" data-regler="${r.id}" data-n="${n}">
       <span class="linie" style="left:${reglerPos(0, n)}%;right:${reglerPos(0, n)}%"></span>
       ${r.stufen.map((_, i) => `<span class="kerbe" style="left:${reglerPos(i, n)}%"></span>`).join("")}
@@ -91,7 +111,7 @@ function hand() {
     return `<button class="karte ${gewaehlt !== undefined ? "entschieden" : ""}" data-act="karte" data-id="${z.id}"
       style="--x:${dx}px;--y:${dy}px;--w:${winkel}deg">
       <span class="kbau">${esc(b.titel)}</span>
-      ${gewaehlt !== undefined ? "" : `<span class="kzeichen">${zeichen(b.id)}</span>`}
+      ${gewaehlt !== undefined ? "" : medaillon(b.id)}
       <span class="ktitel">${esc(z.titel)}</span>
       ${gewaehlt !== undefined ? `<span class="stempel">entschieden</span>` : ""}
     </button>`;
@@ -105,8 +125,8 @@ function hand() {
 /* ---------- Überlagerungen ---------- */
 function startBlatt() {
   return `<div class="ueber"><article class="akte">
-    <div class="akte-ober">Etablierung einer Demokratie – aber wie?</div>
-    <h2>${esc(AUSGANGSLAGE.titel)}</h2>
+    <header class="kopf"><div class="akte-ober">Etablierung einer Demokratie – aber wie?</div>
+    <h2>${esc(AUSGANGSLAGE.titel)}</h2></header>
     ${AUSGANGSLAGE.absaetze.map(p => `<p>${txt(p)}</p>`).join("")}
     <p class="tipp">Unterstrichelte Wörter könnt ihr antippen. Dann erscheint eine kurze Erklärung.</p>
     <p class="prototyp">Prototyp: Die Stärke der Wirkungen ist noch vorläufig.</p>
@@ -139,8 +159,8 @@ function berichtBlatt() {
   const r = spiel.rueckblick;
   const naechst = spiel.monat < MONATE.length - 1 ? `Weiter zum ${monatsname(spiel.monat + 1)}` : "Zur Wahl";
   return `<div class="ueber"><article class="akte breit">
-    <div class="akte-ober">Bericht · ${esc(r.monat)}</div>
-    <h2>Wie reagieren die Gruppen?</h2>
+    <header class="kopf"><div class="akte-ober">Bericht · ${esc(r.monat)}</div>
+    <h2>Wie reagieren die Gruppen?</h2></header>
     ${berichtListe(r)}
     <button class="knopf gross" data-act="weiter">${esc(naechst)}</button>
   </article></div>`;
@@ -150,8 +170,8 @@ function endeBlatt() {
   if (spiel.ende.art === "wahl") {
     const w = WAHLERGEBNIS;
     return `<div class="ueber"><article class="akte breit">
-      <div class="akte-ober">19. Januar 1919</div>
-      <h2>Ihr habt die Wahl erreicht</h2>
+      <header class="kopf"><div class="akte-ober">19. Januar 1919</div>
+      <h2>Ihr habt die Wahl erreicht</h2></header>
       <p>${txt(`Die Wahl zur [[Nationalversammlung]] hat stattgefunden. Das ist das echte Ergebnis. Wahlbeteiligung: ${w.beteiligung}.`)}</p>
       <table class="wahl"><thead><tr><th>Partei</th><th>Stimmen</th><th>Sitze</th></tr></thead><tbody>
       ${w.parteien.map(p => `<tr><th>${esc(p.name)}</th><td>${esc(p.prozent)} %</td><td>${p.sitze}</td></tr>`).join("")}</tbody></table>
@@ -164,8 +184,8 @@ function endeBlatt() {
   }
   const e = ENDEN[spiel.ende.art];
   return `<div class="ueber"><article class="akte breit gescheitert">
-    <div class="akte-ober">${esc(MONATE[spiel.ende.monat].titel)}</div>
-    <h2>${esc(e.titel)}</h2><p>${esc(e.text)}</p>
+    <header class="kopf"><div class="akte-ober">${esc(MONATE[spiel.ende.monat].titel)}</div>
+    <h2>${esc(e.titel)}</h2></header><p>${esc(e.text)}</p>
     <p class="historisch">${esc(ENDEN.historisch)}</p>
     <h3>Wie die Gruppen zuletzt reagiert haben</h3>
     ${berichtListe(spiel.rueckblick)}
@@ -180,8 +200,8 @@ function karteZeigen(id) {
   if (!z) { closeSheet(); offeneKarte = null; return; }
   const b = BAUSTELLEN.find(x => x.id === z.baustelle);
   openSheet(`<article class="grosskarte">
-    <div class="kbau">${zeichen(b.id)} ${esc(b.titel)}</div>
-    <h2>${esc(z.titel)}</h2>
+    <header class="kopf"><div class="kbau">${medaillon(b.id)} ${esc(b.titel)}</div>
+    <h2>${esc(z.titel)}</h2></header>
     <p>${txt(z.text)}</p>
     ${b.hinweis ? `<p class="leise">${txt(b.hinweis)}</p>` : ""}
     <div class="optionen-liste">${optionenVon(z).map((o, i) => `
@@ -203,11 +223,12 @@ function akteurZeigen(id) {
 }
 
 function optionenZeigen(neuWirklich = false) {
-  openSheet(`<article class="grosskarte"><h2>Optionen</h2>
+  openSheet(`<article class="grosskarte"><header class="kopf"><h2>Optionen</h2></header>
     <div class="menue">
       <button class="option" data-act="ausgangslage">Ausgangslage noch einmal lesen</button>
       ${spiel.phase !== "start" ? `<button class="option" data-act="lagebericht">Lagebericht ${esc(MONATE[spiel.monat].titel)}</button>` : ""}
       <button class="option" data-act="glossar">Alle Worterklärungen</button>
+      <button class="option" data-act="reglerform">Regler als ${reglerform === "hebel" ? "Schieberegler" : "Hebelpult mit großen Tafeln"} zeigen<small>Ansicht zum Ausprobieren, das Spiel bleibt gleich</small></button>
       <button class="option ${neuWirklich ? "warnung" : ""}" data-act="${neuWirklich ? "neustart" : "neuFrage"}">${neuWirklich ? "Wirklich von vorn beginnen? Noch einmal tippen." : "Von vorn beginnen"}</button>
     </div>
     <button class="knopf" data-act="closeSheet">Zurück</button></article>`, false);
@@ -217,23 +238,28 @@ function optionenZeigen(neuWirklich = false) {
 function zeichnen() {
   const ueber = { start: startBlatt, lage: zeitung, rueckblick: berichtBlatt, ende: endeBlatt }[spiel.phase];
   app.innerHTML = `${infobalken()}
-    <main class="tisch ${spiel.phase}">
+    <main class="tisch ${spiel.phase} ${reglerform === "hebel" ? "mit-hebel" : ""}">
       <section class="akteure">${AKTEURE.map(akteurKarte).join("")}</section>
       <section class="reglerreihe">${REGLER.map(reglerKarte).join("")}</section>
       ${hand()}
     </main>
     ${ueber ? ueber() : ""}`;
+  hebelAusrichten();
   if (offeneKarte) karteZeigen(offeneKarte);
 }
 
-/* ---------- Schieberegler (Ziehen mit dem Finger, rastet auf Stufen ein) ---------- */
+/* ---------- Ziehen mit dem Finger (rastet auf Stufen ein) ----------
+   Schieberegler: waagerecht über die Schiene. Hebelpult: senkrecht am Hebel links neben den Tafeln. */
 let ziehen = null;
 document.addEventListener("pointerdown", e => {
   const sch = e.target.closest(".regler.aktiv .schiene");
-  if (!sch) return;
+  const hebel = !sch && e.target.closest(".regler.aktiv .hzone, .regler.aktiv .hgriff, .regler.aktiv .hschiene")?.closest(".hebelfeld");
+  const feld = sch || hebel;
+  if (!feld) return;
   e.preventDefault();
-  ziehen = { sch, id: sch.dataset.regler, n: Number(sch.dataset.n), knauf: sch.querySelector(".knauf") };
-  sch.setPointerCapture(e.pointerId);
+  ziehen = { feld, senkrecht: !!hebel, id: feld.dataset.regler, n: Number(feld.dataset.n),
+    griff: feld.querySelector(sch ? ".knauf" : ".hgriff"), mitten: hebel ? tafelMitten(feld) : null };
+  feld.setPointerCapture(e.pointerId);
   bewegen(e);
 });
 document.addEventListener("pointermove", e => { if (ziehen) bewegen(e); });
@@ -244,15 +270,43 @@ document.addEventListener("pointerup", e => {
   if (stufe !== spiel.regler[id]) tun({ typ: "regler", id, stufe }); else zeichnen();
 });
 function anteil(e) {
-  const r = ziehen.sch.getBoundingClientRect();
+  const r = ziehen.feld.getBoundingClientRect();
   return Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
 }
-function bewegen(e) { const r = reglerPos(0, ziehen.n); ziehen.knauf.style.left = `${Math.max(r, Math.min(100 - r, anteil(e)))}%`; ziehen.knauf.classList.add("zieht"); }
+function bewegen(e) {
+  ziehen.griff.classList.add("zieht");
+  if (ziehen.senkrecht) {
+    const m = ziehen.mitten, y = e.clientY - ziehen.feld.getBoundingClientRect().top;
+    ziehen.griff.style.top = `${Math.max(m[0], Math.min(m[m.length - 1], y))}px`;
+    return;
+  }
+  const r = reglerPos(0, ziehen.n);
+  ziehen.griff.style.left = `${Math.max(r, Math.min(100 - r, anteil(e)))}%`;
+}
 function naechsteStufe(e) {
+  if (ziehen.senkrecht) {
+    const y = e.clientY - ziehen.feld.getBoundingClientRect().top;
+    return ziehen.mitten.reduce((b, m, i) => Math.abs(m - y) < Math.abs(ziehen.mitten[b] - y) ? i : b, 0);
+  }
   const x = anteil(e); let beste = 0;
   for (let i = 1; i < ziehen.n; i++) if (Math.abs(reglerPos(i, ziehen.n) - x) < Math.abs(reglerPos(beste, ziehen.n) - x)) beste = i;
   return beste;
 }
+
+/* Hebelpult: Schiene und Griff an den Mitten der Tafeln ausrichten (nach jedem Zeichnen) */
+function tafelMitten(feld) {
+  const oben = feld.getBoundingClientRect().top;
+  return [...feld.querySelectorAll(".tafel")].map(t => { const r = t.getBoundingClientRect(); return r.top - oben + r.height / 2; });
+}
+function hebelAusrichten() {
+  document.querySelectorAll(".hebelfeld").forEach(feld => {
+    const m = tafelMitten(feld), an = spiel.regler[feld.dataset.regler];
+    const s = feld.querySelector(".hschiene");
+    s.style.top = `${m[0]}px`; s.style.height = `${m[m.length - 1] - m[0]}px`;
+    feld.querySelector(".hgriff").style.top = `${m[an]}px`;
+  });
+}
+window.addEventListener("resize", hebelAusrichten);
 
 /* ---------- Tippen ---------- */
 document.addEventListener("click", e => {
@@ -272,17 +326,20 @@ document.addEventListener("click", e => {
     case "akteur": akteurZeigen(d.id); break;
     case "wert": { const w = WERTE.find(x => x.id === d.id); meldung(`${w.name}: ${w.text}`); break; }
     case "optionen": optionenZeigen(); break;
+    case "reglerform":
+      reglerform = reglerform === "hebel" ? "schieber" : "hebel";
+      sessionStorage.setItem(ANSICHT, reglerform); closeSheet(); zeichnen(); break;
     case "neuFrage": optionenZeigen(true); break;
     case "ausgangslage":
-      openSheet(`<article class="grosskarte"><h2>${esc(AUSGANGSLAGE.titel)}</h2>${AUSGANGSLAGE.absaetze.map(p => `<p>${txt(p)}</p>`).join("")}
+      openSheet(`<article class="grosskarte"><header class="kopf"><h2>${esc(AUSGANGSLAGE.titel)}</h2></header>${AUSGANGSLAGE.absaetze.map(p => `<p>${txt(p)}</p>`).join("")}
         <button class="knopf" data-act="closeSheet">Zurück</button></article>`, false); break;
     case "lagebericht": {
       const m = MONATE[spiel.monat];
-      openSheet(`<article class="grosskarte"><h2>Lagebericht ${esc(m.titel)}</h2>${m.lagemeldungen.map(l => `<h3>${esc(l.titel)}</h3><p>${txt(meldungText(spiel, l))}</p>`).join("")}
+      openSheet(`<article class="grosskarte"><header class="kopf"><h2>Lagebericht ${esc(m.titel)}</h2></header>${m.lagemeldungen.map(l => `<h3>${esc(l.titel)}</h3><p>${txt(meldungText(spiel, l))}</p>`).join("")}
         <button class="knopf" data-act="closeSheet">Zurück</button></article>`, false); break;
     }
     case "glossar":
-      openSheet(`<article class="grosskarte"><h2>Worterklärungen</h2><dl class="glossar">${Object.entries(GLOSSAR).sort(([a], [b]) => a.localeCompare(b, "de")).map(([b, t]) => `<dt>${esc(b)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
+      openSheet(`<article class="grosskarte"><header class="kopf"><h2>Worterklärungen</h2></header><dl class="glossar">${Object.entries(GLOSSAR).sort(([a], [b]) => a.localeCompare(b, "de")).map(([b, t]) => `<dt>${esc(b)}</dt><dd>${esc(t)}</dd>`).join("")}</dl>
         <button class="knopf" data-act="closeSheet">Zurück</button></article>`, false); break;
     case "stufe": tun({ typ: "regler", id: d.id, stufe: Number(d.s) }); break;
     case "wahl": tun({ typ: "wahl", zuspitzung: d.z, option: Number(d.o) }); break;

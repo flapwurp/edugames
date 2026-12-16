@@ -14,3 +14,4 @@ oder fontsource.org, Format `.woff2`):
 | `atkinson-hyperlegible-700.woff2` | Atkinson Hyperlegible Bold | Reactor Rescue |
 | `chakra-petch-500.woff2` | Chakra Petch Medium | Reactor Rescue |
 | `chakra-petch-700.woff2` | Chakra Petch Bold | Reactor Rescue |
+| `cormorant-garamond-variable.woff2` | Cormorant Garamond (variabel 500–700, nur lateinische Zeichen) | Weimar-Simulation (liegt im Repo) |

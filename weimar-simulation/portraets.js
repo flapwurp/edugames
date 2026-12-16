@@ -9,7 +9,7 @@ const FIGUREN = {
   off: { szene: "kaserne",  haut: "#e6bf9b", haar: "#cfcac0", bart: "kaiser", hut: "offizier", hutFarbe: "#6f725f", kleid: "uniform", farbe: "#6f725f" },
   sol: { szene: "hafen",    haut: "#e9c09a", haar: "#4b3523", hut: "matrose", hutFarbe: "#1e2840", kleid: "matrose", farbe: "#1e2840" },
   gew: { szene: "fabrik",   haut: "#e2b892", haar: "#6b4a33", bart: "voll", hut: "schieber", hutFarbe: "#5b4a3a", kleid: "weste", farbe: "#6d5843" },
-  unt: { szene: "villa",    haut: "#eccaa8", haar: "#8c857a", bart: "schnurr", hut: "zylinder", hutFarbe: "#18171a", kleid: "frack", farbe: "#1c1b20" },
+  unt: { szene: "villa",    haut: "#eccaa8", haar: "#8c857a", bart: "schnurr", kleid: "frack", farbe: "#1c1b20" },
   mit: { szene: "parlament", haut: "#e8c4a2", haar: "#6e5a48", bart: "schnurr", brille: true, hut: "melone", hutFarbe: "#2e2621", kleid: "anzug", farbe: "#5d4a3a" }
 };
 
