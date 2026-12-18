@@ -96,7 +96,7 @@ export function person(id, state, cx, B, hatType = "party"){
   const skin = girl ? "#f1c7a3" : "#c98f66", hair = girl ? "#6b3f1f" : "#2b2523";
   const c = col(state.colour);
   const X = d => cx + d, Y = d => B - d;
-  let s = "";
+  let s = `<ellipse cx="${cx}" cy="${Y(3)}" rx="64" ry="11" fill="#2a1840" opacity=".2"/>`;
   if (girl) s += `<path d="M${X(-44)} ${Y(258)} Q${X(-54)} ${Y(160)} ${X(-30)} ${Y(172)} L${X(30)} ${Y(172)} Q${X(54)} ${Y(160)} ${X(44)} ${Y(258)} Z" fill="${hair}" ${ST}/>`;
   s += `<ellipse cx="${X(-18)}" cy="${Y(6)}" rx="16" ry="8" fill="#3b3b3b"/><ellipse cx="${X(18)}" cy="${Y(6)}" rx="16" ry="8" fill="#3b3b3b"/>`;
   if (girl){
@@ -115,7 +115,8 @@ export function person(id, state, cx, B, hatType = "party"){
     ? `<path d="M${X(-41)} ${Y(254)} A41 41 0 0 1 ${X(41)} ${Y(254)} Q${X(8)} ${Y(276)} ${X(-41)} ${Y(254)} Z" fill="${hair}" ${ST}/>`
     : `<path d="M${X(-41)} ${Y(258)} A41 41 0 0 1 ${X(41)} ${Y(258)} Q${cx} ${Y(282)} ${X(-41)} ${Y(258)} Z" fill="${hair}" ${ST}/>`;
   if (state.activity !== "photo"){
-    s += `<circle cx="${X(-14)}" cy="${Y(250)}" r="4" fill="${OL}"/><circle cx="${X(14)}" cy="${Y(250)}" r="4" fill="${OL}"/>
+    s += `<circle cx="${X(-14)}" cy="${Y(250)}" r="4.5" fill="${OL}"/><circle cx="${X(14)}" cy="${Y(250)}" r="4.5" fill="${OL}"/>
+      <circle cx="${X(-12.5)}" cy="${Y(251.8)}" r="1.6" fill="#ffffff"/><circle cx="${X(15.5)}" cy="${Y(251.8)}" r="1.6" fill="#ffffff"/>
       <circle cx="${X(-24)}" cy="${Y(236)}" r="7" fill="#f08a8a" opacity=".35"/><circle cx="${X(24)}" cy="${Y(236)}" r="7" fill="#f08a8a" opacity=".35"/>`;
   }
   if (state.activity !== "drinking") s += `<path d="M${X(-12)} ${Y(232)} Q${cx} ${Y(222)} ${X(12)} ${Y(232)}" fill="none" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`;
@@ -222,6 +223,19 @@ export const DRAW = {
 };
 
 /* A small picture of a thing for the word list */
+/* A small thing with a soft shadow on the ground under it */
+export function thing(id, x, y, colour){
+  const z = SIZE[id];
+  return `<ellipse cx="${x + z.dx + z.w / 2}" cy="${y - 2}" rx="${r1(z.w * 0.46)}" ry="7" fill="#2a1840" opacity=".2"/>` + DRAW[id](x, y, colour);
+}
+
+/* Wrappers for the painted look: soft shading (and a shadow) around one thing.
+   The filters themselves are defined once per picture in app.js. */
+export const painted = on => ({
+  v: s => (s && on ? `<g filter="url(#sd-vol)">${s}</g>` : s),     // shading and shadow
+  f: s => (s && on ? `<g filter="url(#sd-shade)">${s}</g>` : s)    // shading only (flat things, things in the sky)
+});
+
 export const svgBox = (x, y, w, h, inner) => `<svg viewBox="${x} ${y} ${w} ${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
 const ICON_COLOUR = { cat: "orange", dog: "brown", teddy: "brown", ball: "blue", car: "yellow", skateboard: "purple", bag: "blue" };
 export function thingIcon(key){

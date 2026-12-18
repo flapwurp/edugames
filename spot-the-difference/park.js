@@ -3,7 +3,7 @@
    No DOM access: everything returns SVG text, so it can be tested in Node.
    The words for this scene are in content.js (PARK).
    ===================================================================== */
-import { OL, ST, col, shade, r1, person, DRAW, SIZE, svgBox, thingIcon, activityIcon } from "./figures.js";
+import { OL, ST, col, shade, r1, person, DRAW, SIZE, svgBox, thingIcon, activityIcon, thing, painted } from "./figures.js";
 
 export const VIEW = { w: 1400, h: 800 };
 export const HAT = "cap";
@@ -70,7 +70,16 @@ export function boxOf(id, state){
 /* ---------- landscape ---------- */
 function land(sky){
   const sun = sky.weather === "sun";
-  let s = `<rect width="1400" height="480" fill="${sun ? "#bfe3ff" : "#c8d2dc"}"/>
+  let s = `<defs>
+      <linearGradient id="pk-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fbdf2"/><stop offset="1" stop-color="#e2f4ff"/></linearGradient>
+      <linearGradient id="pk-cloudy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9eabba"/><stop offset="1" stop-color="#e3e8ec"/></linearGradient>
+      <linearGradient id="pk-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e39a"/><stop offset="1" stop-color="#93d070"/></linearGradient>
+      <linearGradient id="pk-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd676"/><stop offset="1" stop-color="#63b048"/></linearGradient>
+      <radialGradient id="pk-glow"><stop offset="0" stop-color="#fff6c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1400" height="480" fill="url(#${sun ? "pk-sun" : "pk-cloudy"})"/>
+    ${sun ? `<circle cx="1260" cy="110" r="190" fill="url(#pk-glow)"/>` : ""}
+    <path d="M0 430 Q60 380 120 410 Q170 360 240 400 Q300 372 360 410 Q430 380 500 420 Q600 400 700 432 Q800 440 900 452 Q990 420 1060 440 Q1120 400 1190 428 Q1260 392 1320 420 Q1370 400 1400 410 V480 H0 Z" fill="#8fc7a4" opacity=".75"/>
     <g fill="#ffffff" opacity=".9"><ellipse cx="380" cy="92" rx="48" ry="18"/><ellipse cx="410" cy="80" rx="30" ry="18"/></g>`;
   if (sun){
     let rays = "";
@@ -84,8 +93,8 @@ function land(sky){
     s += `<g fill="#e6eaee" stroke="#8d98a5" stroke-width="3">
       <ellipse cx="1200" cy="120" rx="64" ry="36"/><ellipse cx="1290" cy="96" rx="74" ry="46"/><ellipse cx="1340" cy="140" rx="54" ry="34"/><ellipse cx="1240" cy="150" rx="70" ry="30"/></g>`;
   }
-  s += `<path d="M0 440 Q330 360 720 430 Q1060 490 1400 410 V800 H0 Z" fill="#a8d98a"/>
-    <path d="M0 490 Q500 450 1400 500 V800 H0 Z" fill="#8fcf6a"/>
+  s += `<path d="M0 440 Q330 360 720 430 Q1060 490 1400 410 V800 H0 Z" fill="url(#pk-far)"/>
+    <path d="M0 490 Q500 450 1400 500 V800 H0 Z" fill="url(#pk-near)"/>
     <path d="M860 800 Q880 640 780 520 Q770 500 800 494 L830 494 Q900 600 990 800 Z" fill="#ead6aa" stroke="#c9b07e" stroke-width="3"/>`;
   for (const [x, y] of [[620, 640], [1080, 720], [340, 760], [1330, 760], [560, 560], [940, 520]])
     s += `<path d="M${x} ${y} l6 -14 l6 14 M${x + 14} ${y} l5 -10 l5 10" fill="none" stroke="#5fa548" stroke-width="3" stroke-linecap="round"/>`;
@@ -178,27 +187,28 @@ function bin(state){
 }
 
 const MOVABLE = OBJECTS.filter(d => d.kind === "movable").map(d => d.id);
-const movable = (id, st) => DRAW[id](SLOTS[st.slot].x, SLOTS[st.slot].y, st.colour);
+const movable = (id, st) => thing(id, SLOTS[st.slot].x, SLOTS[st.slot].y, st.colour);
 const kid = (id, st) => person(id, st, PEOPLE[id].cx, PEOPLE[id].base, HAT);
 
-export function drawPicture(p){
+export function drawPicture(p, opts = {}){
+  const { v, f } = painted(opts.painted);
   const at = slots => MOVABLE.filter(id => p[id] && slots.includes(p[id].slot)).map(id => movable(id, p[id])).join("");
   return [
     land(p.sky),
     birds(p.birds),
-    p.kite ? kite(p.kite) : "",
-    pond(p.ducks),
-    tree(),
-    at(["inTree"]),
-    bench(p.bench),
-    p.bin ? bin(p.bin) : "",
-    at(["onBench", "underBench", "nextBench", "underTree"]),
-    kid("girl", p.girl),
-    kid("boy", p.boy),
-    flowers(p.flowers),
-    blanket(p.blanket),
-    p.basket ? basket() : "",
-    at(["onBlanket", "frontPond"])
+    p.kite ? f(kite(p.kite)) : "",
+    f(pond(p.ducks)),
+    v(tree()),
+    v(at(["inTree"])),
+    v(bench(p.bench)),
+    p.bin ? v(bin(p.bin)) : "",
+    v(at(["onBench", "underBench", "nextBench", "underTree"])),
+    v(kid("girl", p.girl)),
+    v(kid("boy", p.boy)),
+    v(flowers(p.flowers)),
+    f(blanket(p.blanket)),
+    p.basket ? v(basket()) : "",
+    v(at(["onBlanket", "frontPond"]))
   ].join("");
 }
 

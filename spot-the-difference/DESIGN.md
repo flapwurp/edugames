@@ -70,5 +70,17 @@ Hier sprechen beide gleich viel und wechseln ständig zwischen Beschreiben, Frag
   Wetter: the sun is shining / it's cloudy. Kopfbedeckung: cap statt Partyhut.
 - Figuren (Kinder, Tiere, kleine Dinge) liegen gemeinsam in `figures.js`, damit neue Szenen sie wiederverwenden.
 
+## Aufpolierte Fassung (18.12.2026, Vorschläge von Claude, mit Rob zu prüfen)
+- **Oberfläche:** neues Design (Verlaufshintergrund, Karten, Sprechblasen-Redemittel), Hell- und Dunkelmodus.
+- **Spielgefühl:** Countdown 3-2-1-Go vor jeder Runde (beide tippen weiterhin gleichzeitig auf „Start round“), Zeitbalken unter der Leiste,
+  Sterne in der Leiste statt „Found 2 / 5“, Funken und Zähler beim Treffer, Wackeln und „−30 s“ beim Fehltipp, Konfetti bei „All found“.
+- **Töne** (`fx.js`, im Browser erzeugt, keine Dateien): Treffer, Fehltipp, Countdown, letzte 10 Sekunden. Stumm-Knopf in der Leiste,
+  die Einstellung liegt in `sessionStorage`. Im Klassenraum ggf. stumm schalten.
+- **Sterne am Ende** (1–3 pro Runde und fürs ganze Spiel): alle gefunden = 3, ab 60 % = 2, mindestens einer = 1. Kein Vergleich zwischen Paaren.
+- **Gemalter Look der Bilder** (`pictureStyle: "storybook"` in `content.js`): weiche Schattierung und Schatten je Ding, leicht unruhige Linien,
+  Papierkörnung, Licht und Vignette über SVG-Filter. Die Markierungen liegen in einer eigenen Ebene über dem Bild.
+  **Noch nicht auf dem iPad getestet.** Wirkt es in Safari unscharf oder träge: `pictureStyle: "flat"` schaltet die Filter ab.
+- Spiellogik (`spot.js`), Tippflächen und Mustersätze sind unverändert: gleicher Code = gleiche Bilder wie vorher.
+
 ## Nächster Schritt
 Beide Szenen mit Klasse 6 testen. Danach entscheiden: Punktestand, „Oops, German!“, weitere Szenen (z. B. classroom, market).

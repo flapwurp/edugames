@@ -3,7 +3,7 @@
    No DOM access: everything returns SVG text, so it can be tested in Node.
    The words for this scene are in content.js (PARTY).
    ===================================================================== */
-import { OL, ST, col, shade, r1, person, DRAW, SIZE, svgBox, thingIcon, activityIcon } from "./figures.js";
+import { OL, ST, col, shade, r1, person, DRAW, SIZE, svgBox, thingIcon, activityIcon, thing, painted } from "./figures.js";
 
 export const VIEW = { w: 1400, h: 800 };
 export const HAT = "party";
@@ -80,9 +80,15 @@ export function boxOf(id, state){
 function room(){
   let s = `<rect width="1400" height="470" fill="#fdeedd"/>`;
   for (let x = 0; x < 1400; x += 70) s += `<rect x="${x}" width="35" height="470" fill="#f9e4cc"/>`;
-  s += `<rect y="470" width="1400" height="330" fill="#d9b18a"/>
+  s += `<defs>
+      <linearGradient id="pt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9743f" stop-opacity=".30"/><stop offset=".55" stop-color="#b9743f" stop-opacity="0"/><stop offset="1" stop-color="#b9743f" stop-opacity=".16"/></linearGradient>
+      <linearGradient id="pt-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f1f" stop-opacity=".30"/><stop offset=".35" stop-color="#6b3f1f" stop-opacity=".04"/><stop offset="1" stop-color="#fff1d6" stop-opacity=".16"/></linearGradient>
+    </defs>
+    <rect width="1400" height="470" fill="url(#pt-wall)"/>
+    <rect y="470" width="1400" height="330" fill="#d9b18a"/>
     <path d="M0 540H1400M0 620H1400M0 710H1400" stroke="#c39a72" stroke-width="3"/>
     <path d="M300 470V540M820 540V620M460 620V710M1100 710V800M120 710V800M1250 470V540" stroke="#c39a72" stroke-width="3"/>
+    <rect y="470" width="1400" height="330" fill="url(#pt-floor)"/>
     <rect y="462" width="1400" height="14" fill="#fff6e8" stroke="${OL}" stroke-width="2"/>`;
   s += `<path d="M350 20 Q870 76 1390 20" fill="none" stroke="${OL}" stroke-width="3"/>`;
   const flags = ["#2f6fd0", "#f5c518", "#7e4fc4", "#f08a24"];
@@ -254,31 +260,32 @@ function cups(state){
 }
 
 const MOVABLE = OBJECTS.filter(d => d.kind === "movable").map(d => d.id);
-const movable = (id, st) => DRAW[id](SLOTS[st.slot].x, SLOTS[st.slot].y, st.colour);
+const movable = (id, st) => thing(id, SLOTS[st.slot].x, SLOTS[st.slot].y, st.colour);
 const kid = (id, st) => person(id, st, PEOPLE[id].cx, PEOPLE[id].base, HAT);
 
 /* ---------- whole picture ---------- */
-export function drawPicture(p){
+export function drawPicture(p, opts = {}){
+  const { v, f } = painted(opts.painted);
   const at = slots => MOVABLE.filter(id => p[id] && slots.includes(p[id].slot)).map(id => movable(id, p[id])).join("");
   return [
     room(),
-    windowSvg(p.window, p.bird),
-    plant(),
-    p.clock ? clock(p.clock) : "",
-    shelf(),
-    at(["shelf", "windowsill"]),
-    balloons(p.balloons),
-    at(["behindSofa"]),
-    sofa(p.sofa),
-    at(["onSofa"]),
-    p.lamp ? lamp(p.lamp) : "",
-    p.rug ? rug(p.rug) : "",
-    table(),
-    cake(p.cake), presents(p.presents), cups(p.cups),
-    at(["underTable", "plant"]),
-    kid("girl", p.girl),
-    kid("boy", p.boy),
-    at(["frontSofa"])
+    f(windowSvg(p.window, p.bird)),
+    v(plant()),
+    p.clock ? v(clock(p.clock)) : "",
+    v(shelf()),
+    v(at(["shelf", "windowsill"])),
+    v(balloons(p.balloons)),
+    v(at(["behindSofa"])),
+    v(sofa(p.sofa)),
+    v(at(["onSofa"])),
+    p.lamp ? v(lamp(p.lamp)) : "",
+    p.rug ? f(rug(p.rug)) : "",
+    v(table()),
+    v(cake(p.cake) + presents(p.presents) + cups(p.cups)),
+    v(at(["underTable", "plant"])),
+    v(kid("girl", p.girl)),
+    v(kid("boy", p.boy)),
+    v(at(["frontSofa"]))
   ].join("");
 }
 

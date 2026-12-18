@@ -2,6 +2,7 @@
 import { CONFIG, COLOURS } from "./content.js";
 import { makeRound, pictureFor, hitTest, sentence, SCENES, sceneFor } from "./spot.js";
 import { levelOf, validCode, newCode, createStore } from "../shared/session.js";
+import { sfx, confetti, burst, floater, countdown, toggleMute, isMuted, starCount, starsHTML } from "./fx.js";
 import { esc, clockText, keyStrip, openSheet, closeSheet, sheetOpen, confirmQuit, toast, clearToast } from "../shared/ui.js";
 
 const $app = document.getElementById("app");
@@ -25,6 +26,7 @@ function bar(extra = ""){
   return `<header class="bar">
     <div class="meta"><span>Game <strong>${S.code}</strong></span><span>Player ${S.player}</span><span>${esc(level().name)}</span></div>
     <div class="spacer"></div>${extra}
+    <button data-act="mute" class="icon" aria-label="Sound on or off">${isMuted() ? "🔇" : "🔊"}</button>
     <button data-act="howto">How to play</button>
     <button data-act="quit">Leave game</button>
   </header>`;
@@ -36,7 +38,45 @@ function render(){
   fn();
 }
 
-/* A picture as SVG; marks = [{ box, n, kind }] drawn on top */
+/* The painted look: every thing gets soft shading and a shadow (sd-vol / sd-shade),
+   the whole picture gets slightly wobbly lines and paper grain (sd-ink), plus light and a vignette. */
+const PAINTED = CONFIG.pictureStyle !== "flat";
+const paintDefs = (w, h) => `<defs>
+  <filter id="sd-vol" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="-8" dy="-10" result="o1"/>
+    <feComposite in="SourceAlpha" in2="o1" operator="out"/><feGaussianBlur stdDeviation="7"/>
+    <feComposite in2="SourceAlpha" operator="in" result="rim"/>
+    <feFlood flood-color="#3a1f4d" flood-opacity=".30"/><feComposite in2="rim" operator="in" result="shade"/>
+    <feOffset in="SourceAlpha" dx="6" dy="8" result="o2"/>
+    <feComposite in="SourceAlpha" in2="o2" operator="out"/><feGaussianBlur stdDeviation="5"/>
+    <feComposite in2="SourceAlpha" operator="in" result="lit"/>
+    <feFlood flood-color="#fffbe8" flood-opacity=".38"/><feComposite in2="lit" operator="in" result="light"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dx="7" dy="11" result="far"/>
+    <feFlood flood-color="#2a1840" flood-opacity=".26"/><feComposite in2="far" operator="in" result="shadow"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+  </filter>
+  <filter id="sd-shade" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dx="-8" dy="-10" result="o1"/>
+    <feComposite in="SourceAlpha" in2="o1" operator="out"/><feGaussianBlur stdDeviation="7"/>
+    <feComposite in2="SourceAlpha" operator="in" result="rim"/>
+    <feFlood flood-color="#3a1f4d" flood-opacity=".26"/><feComposite in2="rim" operator="in" result="shade"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge>
+  </filter>
+  <filter id="sd-ink" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="wave"/>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="7" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/>
+    <feColorMatrix values="0.42 0 0 0 0.79  0.42 0 0 0 0.79  0.42 0 0 0 0.79  0 0 0 0 1" result="grain"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="3" seed="11"/>
+    <feColorMatrix values="0.32 0 0 0 0.84  0.32 0 0 0 0.84  0.28 0 0 0 0.87  0 0 0 0 1" result="wash"/>
+    <feBlend in="drawn" in2="grain" mode="multiply" result="g1"/>
+    <feBlend in="g1" in2="wash" mode="multiply"/>
+  </filter>
+  <radialGradient id="sd-light" cx=".26" cy=".16" r=".8"><stop offset="0" stop-color="#fff7d6" stop-opacity=".34"/><stop offset=".6" stop-color="#fff7d6" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sd-vig" cx=".5" cy=".48" r=".78"><stop offset=".58" stop-color="#2a1840" stop-opacity="0"/><stop offset="1" stop-color="#2a1840" stop-opacity=".26"/></radialGradient>
+</defs>`;
+
+/* A picture as SVG; marks = [{ box, n, kind }] drawn on top (in their own layer, so the picture is painted only once) */
 function pictureSVG(round, picture, marks = [], id = ""){
   const a = art(round);
   const m = marks.map(({ box: b, n, kind }) => {
@@ -44,17 +84,22 @@ function pictureSVG(round, picture, marks = [], id = ""){
     const badge = n ? `<circle cx="${b.x + 20}" cy="${b.y + 20}" r="22" class="badge ${kind}"/><text x="${b.x + 20}" y="${b.y + 29}" class="badgetext">${n}</text>` : "";
     return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" class="mark ${kind}"/>${badge}`;
   }).join("");
-  return `<svg ${id ? `id="${id}"` : ""} class="pic" viewBox="0 0 ${a.VIEW.w} ${a.VIEW.h}" xmlns="${SVGNS}" role="img" aria-label="Your picture">
-    ${a.drawPicture(picture)}<g${id ? ` id="${id}-marks"` : ""}>${m}</g></svg>`;
+  const { w, h } = a.VIEW, box = `viewBox="0 0 ${w} ${h}" xmlns="${SVGNS}"`;
+  const inner = a.drawPicture(picture, { painted: PAINTED });
+  const body = PAINTED
+    ? `${paintDefs(w, h)}<g filter="url(#sd-ink)"><g transform="translate(-7 -4) scale(1.01)">${inner}</g></g>
+       <rect width="${w}" height="${h}" fill="url(#sd-light)"/><rect width="${w}" height="${h}" fill="url(#sd-vig)"/>`
+    : inner;
+  return `<div class="picwrap"><svg ${id ? `id="${id}"` : ""} class="pic" ${box} role="img" aria-label="Your picture">${body}</svg><svg class="marks" ${box} aria-hidden="true"${id ? ` id="${id}-marks"` : ""}>${m}</svg></div>`;
 }
 
 /* --- Home --- */
 function home(){
   const demo = makeRound(1004, 1);
   const crop = p => pictureSVG(1, p).replace(/viewBox="[^"]*"/, 'viewBox="380 360 640 420"');
-  $app.innerHTML = `<main class="wrap center">
-    <div class="hero"><div class="mini">${crop(demo.a)}</div><div class="mini">${crop(demo.b)}</div></div>
-    <h1 class="title">Spot the Difference</h1>
+  $app.innerHTML = `<main class="wrap center home">
+    <div class="hero"><div class="mini a">${crop(demo.a)}<span class="tag">Player 1</span></div><div class="vs" aria-hidden="true">≠</div><div class="mini b">${crop(demo.b)}<span class="tag">Player 2</span></div></div>
+    <h1 class="title"><span>Spot</span> <span>the</span> <span class="hl">Difference</span></h1>
     <p class="lead">Your pictures are almost the same. Talk to your partner and find the differences together. Speak English only!</p>
     <div class="stack">
       <button class="btn" data-act="new">Start a new game</button>
@@ -117,11 +162,15 @@ function intro(){
   $app.innerHTML = bar() + `<main class="wrap center">
     <p class="roundno">Round ${S.round} of ${CONFIG.roundsPerGame}</p>
     <p class="scenename">${esc(words(S.round).title)}</p>
+    <div class="facts">
+      <div class="fact"><b>${L.differences}</b><span>differences</span></div>
+      <div class="fact"><b>${clockText(L.seconds)}</b><span>minutes</span></div>
+      <div class="fact warn"><b>−${CONFIG.wrongTapSeconds} s</b><span>for a wrong tap</span></div>
+    </div>
     <div class="rolecard">
-      <p>You and your partner see <b>almost the same picture</b>. There are <b>${L.differences} differences</b>.</p>
-      <p>Describe your picture and ask questions. When you find a difference, <b>both of you tap it</b>.</p>
-      <p>A tap where there is no difference costs <b>${CONFIG.wrongTapSeconds} seconds</b>. So talk first, then tap!</p>
-      <p>You have <b>${clockText(L.seconds)}</b> minutes. Don't show your screen!</p>
+      <p><i>💬</i>You and your partner see <b>almost the same picture</b>. Describe it and ask questions.</p>
+      <p><i>👆</i>Found a difference? <b>Both of you tap it.</b> Talk first, then tap!</p>
+      <p><i>🙈</i>Don't show your screen!</p>
     </div>
     <div class="stack"><button class="btn" data-act="start">Start round</button>
     <p class="tip" style="margin:0">Start at the same time as your partner.</p></div>
@@ -132,8 +181,9 @@ function intro(){
 function play(){
   const data = makeRound(S.code, S.round);
   R = { data, found: new Set(), wrong: 0, ended: false, deadline: Date.now() + level().seconds * 1000, timer: null };
+  R.total = level().seconds; R.lastTick = -1;
   const stats = `<div class="stats"><span class="found" id="found"></span><span class="timer" id="timer"></span></div>`;
-  $app.innerHTML = bar(stats) + `<main class="playwrap">
+  $app.innerHTML = bar(stats) + `<div class="timebar"><i id="timefill"></i></div><main class="playwrap">
     <div class="scene">${pictureSVG(S.round, pictureFor(data, S.player), [], "pic")}</div>
     <div class="actionbar">
       ${keyStrip(CONFIG.keyPhrases, "both")}
@@ -153,12 +203,21 @@ function tick(){
   const left = Math.max(0, Math.ceil((R.deadline - Date.now()) / 1000));
   const el = document.getElementById("timer");
   if (el){ el.textContent = clockText(left); el.classList.toggle("low", left <= 30); }
+  const fill = document.getElementById("timefill");
+  if (fill){
+    fill.style.transform = `scaleX(${Math.max(0, Math.min(1, (R.deadline - Date.now()) / (R.total * 1000)))})`;
+    fill.className = left <= 30 ? "low" : left <= R.total / 2 ? "mid" : "";
+  }
+  if (left <= 10 && left > 0 && left !== R.lastTick){ R.lastTick = left; sfx.tick(); }
   if (left <= 0) endRound();
 }
 function stopTimer(){ if (R && R.timer){ clearInterval(R.timer); R.timer = null; } }
 function updateFound(){
   const el = document.getElementById("found");
-  if (el) el.textContent = `Found ${R.found.size} / ${R.data.diffs.length}`;
+  if (el){
+    el.setAttribute("aria-label", `Found ${R.found.size} of ${R.data.diffs.length}`);
+    el.innerHTML = R.data.diffs.map((_, i) => `<i class="${i < R.found.size ? "on" : ""}${i === R.found.size - 1 ? " new" : ""}">★</i>`).join("");
+  }
 }
 function penalty(seconds){
   R.deadline -= seconds * 1000;
@@ -181,9 +240,12 @@ function tap(e){
   if (!R || R.ended) return;
   const p = svgPoint(e.currentTarget, e);
   const hit = hitTest(R.data, p.x, p.y, R.found);
-  if (hit === "found"){ toast("You've found that one already."); return; }
+  if (hit === "found"){ sfx.again(); toast("You've found that one already."); return; }
   if (hit === null){
     R.wrong++;
+    sfx.miss(); floater(e.clientX, e.clientY, `−${CONFIG.wrongTapSeconds} s`, "bad");
+    const sc = document.querySelector(".scene");
+    if (sc){ sc.classList.remove("shake"); void sc.offsetWidth; sc.classList.add("shake"); }
     const x = addMark(`<path d="M${p.x - 22} ${p.y - 22}l44 44m0 -44l-44 44" class="miss"/>`);
     setTimeout(() => x.remove(), 900);
     toast(`No difference here: −${CONFIG.wrongTapSeconds} s. Talk first, then tap!`, "bad");
@@ -191,15 +253,18 @@ function tap(e){
     return;
   }
   R.found.add(hit);
+  burst(e.clientX, e.clientY); floater(e.clientX, e.clientY, `${R.found.size} / ${R.data.diffs.length}`);
   for (const b of R.data.diffs[hit].boxes){
     addMark(`<ellipse cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" rx="${b.w / 2 - 6}" ry="${b.h / 2 - 6}" class="mark found pop"/>`);
   }
   updateFound();
   if (R.found.size === R.data.diffs.length){
     R.ended = true; stopTimer();
+    sfx.win(); confetti();
     toast("All found! Well done.", "good");
     setTimeout(() => { R.ended = false; endRound(); }, 1200);
   } else {
+    sfx.found();
     toast("Found one! Is your partner tapping it too?", "good");
   }
 }
@@ -207,6 +272,7 @@ function tap(e){
 function endRound(){
   if (!R || R.ended) return;
   R.ended = true; stopTimer();
+  if (R.found.size < R.data.diffs.length) sfx.over();
   S.results.push({ round: S.round, found: R.found.size, total: R.data.diffs.length });
   S.last = { found: [...R.found], wrong: R.wrong };
   go("result");
@@ -227,6 +293,7 @@ function result(){
     </li>`).join("");
   const lastRound = S.round >= CONFIG.roundsPerGame;
   $app.innerHTML = bar() + `<main class="wrap center">
+    ${starsHTML(starCount(found.size, data.diffs.length))}
     <p class="big ${all ? "good" : "bad"}">${all ? "All found!" : "Time's up!"}</p>
     <p class="lead">You found <b>${found.size} of ${data.diffs.length}</b> differences.</p>
     <div class="compare">
@@ -248,13 +315,15 @@ function final(){
   const found = S.results.reduce((a, r) => a + r.found, 0), total = S.results.reduce((a, r) => a + r.total, 0);
   const rows = S.results.map(r => `<tr><td>Round ${r.round}</td><td>${r.found} of ${r.total}</td></tr>`).join("");
   $app.innerHTML = bar() + `<main class="wrap center">
-    <p class="big">Game over</p>
+    ${starsHTML(starCount(found, total))}
+    <p class="big">${found >= total ? "Perfect game!" : found / total >= 0.6 ? "Great teamwork!" : "Game over"}</p>
     <p class="lead">You found</p>
-    <p class="total">${found} / ${total}</p>
+    <p class="total">${found} <small>/ ${total}</small></p>
     <table class="scoretable">${rows}</table>
     <p class="lead" style="margin-top:20px">Ask your partner: Did you find the same differences?</p>
     <div class="stack"><button class="btn" data-act="restart">Play again</button></div>
   </main>`;
+  if (total && found / total >= 0.6){ confetti(120); sfx.win(); }
 }
 
 /* --- Sheets --- */
@@ -294,6 +363,7 @@ function howto(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]");
   if (!t) return;
+  if (t.tagName === "BUTTON" && !["mute", "start", "oops"].includes(t.dataset.act)) sfx.tap();
   switch (t.dataset.act){
     case "home": S = store.fresh(); save(); go("home"); break;
     case "new": go("newgame"); break;
@@ -301,9 +371,10 @@ document.addEventListener("click", e => {
     case "level": S = { ...store.fresh(), code: newCode(parseInt(t.dataset.level, 10)), player: 1 }; go("code"); break;
     case "toIntro": go("intro"); break;
     case "doJoin": doJoin(); break;
-    case "start": go("play"); break;
+    case "start": countdown(() => { if (S.screen === "intro") go("play"); }); break;
+    case "mute": t.textContent = toggleMute() ? "🔇" : "🔊"; break;
     case "oops":
-      if (R && !R.ended){ penalty(CONFIG.germanSeconds); toast(`−${CONFIG.germanSeconds} s – keep going in English!`); }
+      if (R && !R.ended){ sfx.miss(); penalty(CONFIG.germanSeconds); toast(`−${CONFIG.germanSeconds} s – keep going in English!`); }
       break;
     case "next": nextRound(); break;
     case "restart": S = store.fresh(); save(); go("home"); break;

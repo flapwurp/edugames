@@ -7,6 +7,7 @@
 export const CONFIG = {
   roundsPerGame: 2,
   scenes: ["party", "park"],    // which scene is used in round 1, round 2, …
+  pictureStyle: "storybook",    // "storybook" = painted look (light, shadows, paper) · "flat" = plain drawing
   wrongTapSeconds: 30,          // a tap where there is no difference costs this many seconds
   germanSeconds: 10,            // "Oops, German!" costs this many seconds
   /* What makes a level harder is the number of things in the picture (extras),
