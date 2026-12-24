@@ -74,12 +74,12 @@ export function makeDeck(items, direction, rng = Math.random, avoidFirst = null)
           "kick"     – richtige Antwort, Schütze wischt den Ball (Pass)
           "shot"     – richtige Antwort, Schütze schießt aufs Tor
           "result"   – Wort erledigt, Wechsel ansagen, dann nächstes Wort */
-export function newMatch(items, direction, rng = Math.random){
+export function newMatch(items, direction, rng = Math.random, gap = 4){
   if (!items.length) throw new Error("empty list");
   return {
     pos: 0, ballY: 0, score: [0, 0], phase: "question", team: null,
     outcome: null, deck: makeDeck(items, direction, rng), idx: 0, words: 0,
-    direction, history: [],
+    direction, gap, missed: [], history: [],
   };
 }
 
@@ -96,14 +96,29 @@ function snap(s){
 export function correct(s, team){
   if (s.phase !== "question") return s;
   const shot = s.pos === MAX_POS * attackDir(team);
-  return { ...s, history: snap(s), phase: shot ? "shot" : "kick", team, outcome: null };
+  return { ...s, history: snap(s), phase: shot ? "shot" : "kick", team, outcome: null,
+    missed: (s.missed || []).map(m => (sameWord(m, currentCard(s)) ? { ...m, solved: true } : m)) };
 }
 
 /* Lehrkraft: niemand wusste es – Lösung zeigen, weiter. */
 export function skip(s){
   if (s.phase !== "question") return s;
-  return { ...s, history: snap(s), phase: "result", team: null, outcome: "skip" };
+  const c = currentCard(s), at = s.idx + 1 + s.gap;
+  const next = { ...s, history: snap(s), phase: "result", team: null, outcome: "skip", missed: noteMissed(s.missed, c) };
+  /* Zweite Chance: Das Wort kommt nach gap anderen Wörtern wieder. Sind weniger übrig, bringt es das Neumischen zurück. */
+  if (s.gap > 0 && at <= s.deck.length - 1) next.deck = [...s.deck.slice(0, at), { ...c, again: true }, ...s.deck.slice(at)];
+  return next;
 }
+
+/* Merkliste der Wörter, die niemand wusste: { prompt, answer, dir, times, solved } */
+const sameWord = (a, b) => (a.prompt === b.prompt && a.answer === b.answer) || (a.prompt === b.answer && a.answer === b.prompt);
+function noteMissed(list, c){
+  if (list.some(m => sameWord(m, c))) return list.map(m => (sameWord(m, c) ? { ...m, times: m.times + 1, solved: false } : m));
+  return [...list, { prompt: c.prompt, answer: c.answer, dir: c.dir, times: 1, solved: false }];
+}
+export const wasMissed = s => (s.missed || []).some(m => !m.solved && sameWord(m, currentCard(s)));
+/* Text für Zwischenablage / Vokabelliste: Englisch ; Deutsch */
+export const missedText = s => (s.missed || []).map(m => (m.dir === "en-de" ? `${m.prompt} ; ${m.answer}` : `${m.answer} ; ${m.prompt}`)).join("\n");
 
 /* Schütze hat den Pass gewischt. lateral: -1…1, verschiebt den Ball ein wenig nach oben/unten (nur Optik). */
 export function kick(s, lateral = 0){

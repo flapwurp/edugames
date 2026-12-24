@@ -328,6 +328,6 @@ li.missed .state{color:var(--orange)}
 .hintbtn{background:linear-gradient(#ffdf6b,var(--yellow))}
 .hintbtn:disabled{opacity:.45;cursor:default}
 .hintcard{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff6d2;color:#1d1838;border:2px solid var(--yellow-edge);border-radius:16px;padding:9px 48px 9px 14px;animation:enter .3s both}
+.hintcard b{flex-basis:100%}
 .hintcard p{margin:0;background:#fff;border-radius:12px 12px 12px 3px;padding:4px 12px;font-weight:900;border:2px solid #e9c04a}
-.hintcard small{font-weight:700;color:#5d4a10}
 .hintcard button{position:absolute;right:4px;top:4px;width:44px;height:44px;font-weight:900;font-size:1.1rem}

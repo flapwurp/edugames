@@ -8,6 +8,7 @@
 
 export const CONFIG = {
   roundsPerGame: 2,             // reactors per game (players swap roles after each reactor)
+  newManualEveryGame: true,     // true = tables and code rules of the manual are different in every game (nobody can learn them by heart)
   germanPenaltySeconds: 20,     // "Oops, German!" costs this many seconds
   stars: [3, 2, 1],             // stars for 0, 1, 2 mistakes
   levels: {

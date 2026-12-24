@@ -1,6 +1,7 @@
 /* Reactor Rescue – the expert's manual (built from the rules in rules.js) */
 import { CONFIG } from "./content.js";
-import { WIRE_COLOURS, LAMP_COLOURS, INSTR, WIRE_TABLES, REG_UNITS, MODEL_TABLE, COLOUR_TABLE, CODE_RULES } from "./rules.js";
+import { levelOf } from "../shared/session.js";
+import { WIRE_COLOURS, LAMP_COLOURS, INSTR, editionOf } from "./rules.js";
 
 /* ---------- small pictures for the manual ---------- */
 function icoWire(c, striped){
@@ -15,7 +16,8 @@ const icoGauge = `<svg class="ico" width="30" height="30" viewBox="0 0 30 30" ar
 const icoLever = open => `<svg class="ico" width="40" height="58" viewBox="0 0 40 58" aria-hidden="true"><defs><pattern id="hz2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1b1f27"/><rect width="4" height="8" fill="#f5c400"/></pattern></defs><rect x="2" y="1" width="36" height="8" rx="2" fill="url(#hz2)"/><rect x="9" y="12" width="22" height="44" rx="5" fill="#0d131c"/><rect x="12" y="${open ? 15 : 37}" width="16" height="16" rx="4" fill="#c7d0dc"/></svg>`;
 
 /* ---------- manual ---------- */
-export function manualHTML(lv){
+export function manualHTML(gameCode){
+  const lv = levelOf(gameCode), ed = editionOf(gameCode);
   const L = CONFIG.levels[lv];
   const eng = L.bulletins;
   const max = L.maxStrikes;
@@ -34,7 +36,7 @@ export function manualHTML(lv){
   ].map(([a, b, c]) => `<tr><th>${a}</th><td class="pic">${b}</td><td>${c}</td></tr>`).join("")}</table></div>`;
 
   const wireTable = id => {
-    const T = WIRE_TABLES[id];
+    const T = ed.wireTables[id];
     return `<div class="tablewrap"><table>
       <tr><th rowspan="2">${T.rowHead}</th><th colspan="${T.cols.length}">${T.colHead}</th></tr>
       <tr>${T.cols.map(c => `<th>${c}</th>`).join("")}</tr>
@@ -47,7 +49,7 @@ export function manualHTML(lv){
   </table></div>`;
   const regTable = `<div class="tablewrap"><table>
     <tr><th>Indicator light</th>${L.regUnits.map(u => `<th>${code(u)}</th>`).join("")}</tr>
-    ${Object.keys(LAMP_COLOURS).map(c => `<tr><th>${c}</th>${L.regUnits.map(u => `<td class="cell">${REG_UNITS[u].patterns[c].split("").join(" ")}</td>`).join("")}</tr>`).join("")}
+    ${Object.keys(LAMP_COLOURS).map(c => `<tr><th>${c}</th>${L.regUnits.map(u => `<td class="cell">${ed.patterns[u][c].split("").join(" ")}</td>`).join("")}</tr>`).join("")}
   </table></div>`;
 
   const units = [
@@ -66,6 +68,7 @@ export function manualHTML(lv){
   else toc.push(["mg", "Glossary"]);
 
   let h = `<article class="manual">
+  <div class="cover"><span>STARSHIP ENGINEERING</span><span>No. ${ed.no}</span></div>
   <h1>Reactor Stabilisation Manual</h1>
   <p class="edition">${L.name} edition – ${eng ? "HELIOS and ORION reactors" : "HELIOS reactors"}</p>
   <nav class="toc" aria-label="Contents">${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav>
@@ -120,22 +123,22 @@ export function manualHTML(lv){
 
   <h2 id="m6">6 &nbsp;Access lock (${code("C-9")})</h2>
   <div class="tablewrap"><table><tr><th>Digit</th><th>How to find it</th></tr>
-    ${CODE_RULES[lv].map((r, i) => `<tr><td class="cell">${i + 1}</td><td>${r.t}</td></tr>`).join("")}
+    ${ed.codeRules.map((r, i) => `<tr><td class="cell">${i + 1}</td><td>${r.t}</td></tr>`).join("")}
     <tr><td colspan="2">The operator types in all four digits and presses ENT. Wrong code = error.</td></tr></table></div>`;
 
   if (eng){
     h += `
   <div class="pair">
     <div><h3>Table A &nbsp;–&nbsp; Models</h3>
-    <table><tr><th>Model</th><th>Digit</th></tr>${Object.entries(MODEL_TABLE).map(([m, v]) => `<tr><td class="code">${m.toUpperCase()}</td><td>${v}</td></tr>`).join("")}</table></div>
+    <table><tr><th>Model</th><th>Digit</th></tr>${Object.entries(ed.models).map(([m, v]) => `<tr><td class="code">${m.toUpperCase()}</td><td>${v}</td></tr>`).join("")}</table></div>
     <div><h3>Table B &nbsp;–&nbsp; Letters</h3>
     <table><tr><th>First letter</th><th>Digit</th></tr>
-      <tr><td>A – F</td><td>4</td></tr><tr><td>G – M</td><td>7</td></tr><tr><td>N – T</td><td>2</td></tr><tr><td>U – Z</td><td>9</td></tr></table></div>
+      ${Object.entries(ed.letters).map(([l, v]) => `<tr><td>${l}</td><td>${v}</td></tr>`).join("")}</table></div>
   </div>`;
   } else {
     h += `
   <h3>Table C &nbsp;–&nbsp; Indicator light</h3>
-  <table><tr><th>Colour</th><th>Digit</th></tr>${Object.entries(COLOUR_TABLE).map(([c, v]) => `<tr><td>${c}</td><td>${v}</td></tr>`).join("")}</table>`;
+  <table><tr><th>Colour</th><th>Digit</th></tr>${Object.entries(ed.colours).map(([c, v]) => `<tr><td>${c}</td><td>${v}</td></tr>`).join("")}</table>`;
   }
 
   h += `

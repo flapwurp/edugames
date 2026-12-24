@@ -157,7 +157,7 @@ function startMatch(){
   const { items } = readSelectedList();
   if (!items.length) return;
   S.items = items;
-  S.match = M.newMatch(items, S.settings.direction);
+  S.match = M.newMatch(items, S.settings.direction, Math.random, CONFIG.secondChanceAfter);
   save();
   renderMatch();
   SFX.whistle();
@@ -209,7 +209,7 @@ function renderCard(){
     else answer = `<div class="answer ${TEAM_CLASS[m.team]}">✓ ${esc(c.answer)}</div>`;
   }
   el.className = "card" + (m.phase === "question" ? "" : " solved");
-  el.innerHTML = `<div class="label">Write it in <b>${target}</b></div><div class="prompt" lang="${c.dir === "en-de" ? "en" : "de"}">${esc(c.prompt)}</div>${answer}`;
+  el.innerHTML = `<div class="label">${m.phase === "question" && M.wasMissed(m) ? `<span class="again">↻ Second chance</span>` : ""}Write it in <b>${target}</b></div><div class="prompt" lang="${c.dir === "en-de" ? "en" : "de"}">${esc(c.prompt)}</div>${answer}`;
   fitText(el.querySelector(".prompt"));
 }
 
@@ -262,6 +262,31 @@ function renderOverlay(){
 
 /* ---------- Spielfeld (SVG) ---------- */
 
+/* Spielfiguren von oben: Schultern, Arme, Kopf. dir = 1 schaut nach rechts, -1 nach links. */
+const HAIR = ["#2b2523", "#7b4a25", "#e0b84e", "#a5472a"];
+const SKIN = ["#f0c8a4", "#8a5a3c", "#d9a57c", "#f3d3b5"];
+function playerSvg(team, i, number){
+  const dir = team === 0 ? 1 : -1;
+  return `<g transform="scale(${dir} 1)"><ellipse class="pshadow" cx="-3" cy="6" rx="21" ry="25"/>
+    <path class="pboot" d="M-2 -11 h17 a5 5 0 0 1 0 9 h-17 z M-8 4 h15 a5 5 0 0 1 0 9 h-15 z"/>
+    <path class="parm" d="M0 -20 Q14 -26 16 -17 M0 20 Q-4 30 -14 27" stroke="${SKIN[i]}"/>
+    <ellipse class="pshirt" rx="13" ry="23"/><path class="pstripe" d="M-7 -19 V19 M7 -19 V19"/>
+    <circle r="11" fill="${SKIN[i]}"/><path d="M4 -10.3 A11 11 0 1 0 4 10.3 Q-3 0 4 -10.3 Z" fill="${HAIR[i]}"/></g>`;
+}
+/* Tribüne hinter dem Tor mit den Fans des Teams (feste Plätze, bei einem Tor springen sie) */
+function standSvg(team){
+  const left = team === 0, own = left ? ["#e5484d", "#ff7a7d", "#a92f37", "#fff"] : ["#2f7cf6", "#7fb0ff", "#1d55b8", "#fff"];
+  const x0 = left ? -252 : PITCH.w + 12, rnd = n => { const v = Math.sin((n + 1) * 91.7 + team * 13) * 43758.5; return v - Math.floor(v); };
+  let steps = "", waves = ["", "", ""];
+  for (let c = 0; c < 8; c++) steps += `<rect x="${x0 + c * 30}" y="0" width="30" height="560" fill="${(left ? c : 7 - c) % 2 ? "#1c2b38" : "#223445"}"/>`;
+  for (let c = 0; c < 8; c++) for (let r = 0; r < 19; r++){
+    const n = c * 19 + r; if (rnd(n + 500) < 0.1) continue;
+    const x = x0 + 15 + c * 30, y = 18 + r * 29 + (c % 2) * 9;
+    waves[n % 3] += `<g transform="translate(${x} ${y})"><ellipse rx="8" ry="11" fill="${own[Math.floor(rnd(n) * 4)]}"/><circle r="6.4" fill="${SKIN[Math.floor(rnd(n + 200) * 4)]}"/><path d="M${left ? "2 -6 A6.4 6.4 0 1 0 2 6" : "-2 -6 A6.4 6.4 0 1 1 -2 6"} Z" fill="${HAIR[Math.floor(rnd(n + 300) * 4)]}"/></g>`;
+  }
+  return `<g class="stand" id="stand${team}">${steps}${waves.map((w, i) => `<g class="wave w${i}">${w}</g>`).join("")}<rect x="${left ? -14 : PITCH.w + 2}" y="0" width="12" height="560" fill="${left ? "#a92f37" : "#1d55b8"}"/></g>`;
+}
+
 const NS = "http://www.w3.org/2000/svg";
 function pitchSvg(){
   const { w, h, cy, lineL, lineR, goalHalf } = PITCH;
@@ -280,10 +305,13 @@ function pitchSvg(){
     return `<g class="goal" id="net${side < 0 ? "L" : "R"}">${n}</g>`;
   };
   const marks = [-2, -1, 0, 1, 2].map(p => `<circle cx="${M.ballX(p)}" cy="${cy}" r="4" class="mark"/>`).join("");
-  const keeper = side => `<g class="keeper ${side < 0 ? "red" : "blue"}" id="keeper${side < 0 ? "L" : "R"}"><rect class="kbody" rx="9"/><circle class="kglove" r="8"/><circle class="kglove" r="8"/></g>`;
+  const keeper = side => `<g class="keeper ${side < 0 ? "red" : "blue"}" id="keeper${side < 0 ? "L" : "R"}"><rect class="kbody" rx="9"/><circle class="kglove" r="8"/><circle class="kglove" r="8"/><circle r="10" fill="${side < 0 ? SKIN[2] : SKIN[0]}"/><path transform="scale(${-side} 1)" d="M3 -9.5 A10 10 0 1 0 3 9.5 Q-3 0 3 -9.5 Z" fill="${side < 0 ? HAIR[0] : HAIR[1]}"/></g>`;
   return `
-  <svg id="pitch" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Football pitch">
-    <g class="grass">${stripes}</g>
+  <svg id="pitch" viewBox="-252 0 ${w + 504} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Football pitch">
+    <defs><radialGradient id="flood" cx=".5" cy=".5" r=".72"><stop offset="0" stop-color="#fbffd8" stop-opacity=".26"/><stop offset=".6" stop-color="#fbffd8" stop-opacity=".04"/><stop offset="1" stop-color="#021008" stop-opacity=".42"/></radialGradient>
+      <pattern id="blades" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M2 5 l1.5 -4 M9 12 l-1.5 -4 M12 4 l1 -3" stroke="#fff" stroke-opacity=".09" stroke-width="1.2"/></pattern></defs>
+    ${standSvg(0)}${standSvg(1)}
+    <g class="grass">${stripes}<rect width="${w}" height="${h}" fill="url(#blades)"/><rect width="${w}" height="${h}" fill="url(#flood)"/></g>
     <g class="lines">
       <rect x="${lineL}" y="${top}" width="${lineR - lineL}" height="${bot - top}"/>
       <line x1="${w / 2}" y1="${top}" x2="${w / 2}" y2="${bot}"/>
@@ -299,7 +327,8 @@ function pitchSvg(){
     ${net(-1)}${net(1)}
     ${keeper(-1)}${keeper(1)}
     <g id="aim" class="aim"><line id="aimLine"/><circle id="aimHead" r="7"/></g>
-    <g id="kicker" class="kicker"><circle r="22"/></g>
+    ${[0, 1].map(t => [0, 1].map(i => `<g class="mate ${TEAM_CLASS[t]}" id="mate${t}${i}">${playerSvg(t, t * 2 + i)}</g>`).join("")).join("")}
+    <g id="kicker" class="kicker"><g class="k0">${playerSvg(0, 1)}</g><g class="k1">${playerSvg(1, 3)}</g></g>
     <g id="ballG">
       <circle class="ring" r="${PITCH.ballR * 2.1}"/>
       <ellipse class="shadow" cx="4" cy="${PITCH.ballR - 3}" rx="${PITCH.ballR}" ry="6"/>
@@ -346,6 +375,7 @@ function placeBall(){
   const m = S.match;
   if (!animating){ ball.x = M.ballX(m.pos); ball.y = M.ballYpx(m.ballY); }
   drawBall();
+  placeMates(M.ballX(m.pos));
   const active = (m.phase === "kick" || m.phase === "shot") && !animating;
   ballG.classList.toggle("active", active);
   ballG.classList.toggle(TEAM_CLASS[0], active && m.team === 0);
@@ -356,6 +386,13 @@ function placeBall(){
     kickerG.setAttribute("class", "kicker " + TEAM_CLASS[m.team]);
     kickerG.setAttribute("transform", `translate(${ball.x - dir * 46} ${ball.y + 8})`);
   } else kickerG.style.display = "none";
+}
+/* Die beiden Passer jedes Teams laufen mit dem Ball mit (nur Optik) */
+function placeMates(bx){
+  for (const t of [0, 1]) for (const i of [0, 1]){
+    const dir = M.attackDir(t), x = Math.max(120, Math.min(PITCH.w - 120, bx + dir * (i ? 62 : -105))), y = PITCH.cy + (i ? 1 : -1) * (t ? 172 : 128);
+    svg.querySelector(`#mate${t}${i}`).style.transform = `translate(${x}px, ${y}px)`;
+  }
 }
 function drawBall(){
   ballG.setAttribute("transform", `translate(${ball.x.toFixed(1)} ${ball.y.toFixed(1)})`);
@@ -462,6 +499,8 @@ async function doShot(vec, speed){
   if (r.outcome === "goal"){
     svg.querySelector(attackRight ? "#netR" : "#netL").classList.add("ripple");
     SFX.cheer();
+    const fans = svg.querySelector(`#stand${m.team}`);
+    fans.classList.add("jump"); setTimeout(() => fans.classList.remove("jump"), 2600);
     await moveBall(lineX + dir * 26, r.yAtLine + (r.yAtLine - ball.y) * 0.2, 0.25, { spin: 8 * dir });
   } else if (r.outcome === "saved"){
     SFX.save(); SFX.ohh();
@@ -535,17 +574,29 @@ const actions = {
   menu(){
     openSheet(`<h2>Menu</h2>
       <div class="menu-btns">
+        <button class="btn secondary" data-act="review">Words to practise (${(S.match.missed || []).length})</button>
         <button class="btn secondary" data-act="fullscreen">Full screen</button>
         <button class="btn secondary" data-act="toggleSound">Sound: ${S.settings.sound ? "on" : "off"}</button>
         <button class="btn secondary" data-act="toSetup">Settings / word list</button>
         <button class="btn" data-act="restart">New match (0 : 0)</button>
       </div>`);
   },
+  /* Alle Wörter, die niemand wusste – zum Wiederholen am Ende oder zum Kopieren in eine Liste */
+  review(){
+    const list = S.match.missed || [];
+    const rows = list.map(m => `<tr class="${m.solved ? "done" : ""}"><td>${esc(m.dir === "en-de" ? m.prompt : m.answer)}</td><td>${esc(m.dir === "en-de" ? m.answer : m.prompt)}</td><td>${m.solved ? "✓ got it later" : "↻ practise!"}</td></tr>`).join("");
+    openSheet(`<h2>Words to practise</h2>${list.length ? `<div class="reviewbox"><table class="review">${rows}</table></div>
+      <button class="btn secondary" data-act="copyReview">Copy the list</button>` : `<p>No skipped words so far. Well done!</p>`}`);
+  },
+  async copyReview(){
+    try { await navigator.clipboard.writeText(M.missedText(S.match)); toast("Copied!", "", 1400); }
+    catch { toast("Copying is not possible in this browser.", "", 2000); }
+  },
   closeSheet,
   fullscreen(){ closeSheet(); toggleFullscreen(); },
   toggleSound(){ S.settings.sound = !S.settings.sound; save(); actions.menu(); },
   toSetup(){ closeSheet(); returnBall(false); renderSetup(); },
-  restart(){ closeSheet(); returnBall(false); tween = null; S.match = M.newMatch(S.items, S.settings.direction); save(); renderMatch(); SFX.whistle(); },
+  restart(){ closeSheet(); returnBall(false); tween = null; S.match = M.newMatch(S.items, S.settings.direction, Math.random, CONFIG.secondChanceAfter); save(); renderMatch(); SFX.whistle(); },
 };
 
 function toggleFullscreen(){

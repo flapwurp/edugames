@@ -55,6 +55,9 @@ export const CONFIG = {
   teams: ["Red", "Blue"],          // Standardnamen der Teams (im Startbildschirm änderbar)
   firstColumn: "en",               // was in den Listen vorne steht, wenn nichts anderes angegeben ist: "en" oder "de"
 
+  /* Zweite Chance: Ein Wort, das niemand wusste (Skip), kommt nach so vielen anderen Wörtern noch einmal. 0 = aus */
+  secondChanceAfter: 4,
+
   /* Torwart. Ziel bei "normal": etwa drei von vier gut gezielten Schüssen sind drin,
      Schüsse genau in die Mitte nur etwa jeder vierte.
      size   = wie groß er ist (Anteil der halben Torhöhe)

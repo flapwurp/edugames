@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { LISTS, CONFIG } from "../tools/vocab-football/content.js";
 import {
   parseList, makeDeck, newMatch, correct, skip, kick, shot, nextWord, undo, canUndo, currentCard,
-  resolveShot, keeperY, PITCH, ballX, MAX_POS,
+  resolveShot, wasMissed, missedText, keeperY, PITCH, ballX, MAX_POS,
 } from "../tools/vocab-football/match.js";
 
 /* deterministischer Zufall für Tests */
@@ -145,4 +145,24 @@ test("keeper levels: aiming pays off, but not too much", () => {
   assert.ok(easy > normal && normal > hard, `${easy} ${normal} ${hard}`);
   assert.ok(normal > 0.6 && normal < 0.9, `normal ${normal}`);
   assert.ok(centre < 0.4, `centre ${centre}`);
+});
+
+test("second chance: a skipped word comes back after four other words and stays on the review list", () => {
+  const { items } = parseList(LISTS[0].words);
+  let s = newMatch(items, "en-de", rngFrom(5));
+  const word = currentCard(s);
+  s = skip(s);
+  assert.equal(s.missed.length, 1);
+  for (let i = 0; i < 4; i++){
+    s = nextWord(s, items); assert.notEqual(currentCard(s).prompt, word.prompt); assert.equal(wasMissed(s), false);
+    s = kick(correct(s, i % 2));
+  }
+  s = nextWord(s, items);
+  assert.equal(currentCard(s).prompt, word.prompt); assert.equal(wasMissed(s), true);
+  s = correct(s, 0);
+  assert.equal(s.missed[0].solved, true);
+  assert.equal(missedText(s), `${word.prompt} ; ${word.answer}`);
+  s = undo(s); assert.equal(s.missed[0].solved, false);
+  /* noch einmal geskippt: kein doppelter Eintrag */
+  s = skip(s); assert.equal(s.missed.length, 1); assert.equal(s.missed[0].times, 2);
 });

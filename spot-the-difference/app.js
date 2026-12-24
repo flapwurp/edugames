@@ -227,9 +227,8 @@ function hint(){
   const h = hintFor(R.data, S.player, R.found);
   if (!h) return;
   R.hint = h;
-  document.getElementById("talk").innerHTML = `<div class="hintcard" role="status"><b>Ask your partner:</b>
-    ${h.questions.map(q => `<p>${esc(q)}</p>`).join("")}<small>One of these questions leads to a difference.</small>
-    <button data-act="closeHint" aria-label="Close hint">✕</button></div>`;
+  document.getElementById("talk").innerHTML = `<div class="hintcard" role="status"><b>Ask your partner – one of these leads to a difference:</b>
+    ${h.questions.map(q => `<p>${esc(q)}</p>`).join("")}<button data-act="closeHint" aria-label="Close hint">✕</button></div>`;
   document.getElementById("hintBtn").disabled = true;
   sfx.tap(); penalty(CONFIG.hintSeconds);
 }
