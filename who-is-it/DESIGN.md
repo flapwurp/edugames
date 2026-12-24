@@ -40,3 +40,9 @@ Zwei Modi, Auswahl beim Start (Team game / Versus). Der Spielcode enthält Level
 
 ## Offen / geplant
 - Weitere Rätseltypen im selben Gerüst, z. B. „Arrange the room“ (Ortsangaben) oder „Find the way“ (Wegbeschreibungen).
+
+## Rundenkarten und neue Porträts (24.12.2026, von Claude selbstständig umgesetzt, mit Rob zu prüfen)
+- **Anlass:** Im Pilot wurde es nach ca. 15 Minuten eintönig. Runde 1 bleibt frei, jede weitere Runde im Team game hat eine Sonderregel:
+  Yes or no · Memory round (Person nur 20 s sichtbar, zweimal nachsehen) · No colours · Say what's NOT there. Die Karte kommt aus dem Spielcode.
+- „No colours“ erscheint nur, wenn die Person ohne Farbwörter eindeutig ist (Test). Abschalten: `useTwists: false` in `content.js`. Versus ist unverändert.
+- Porträts neu gezeichnet. Licht und Hintergrund sind bei allen gleich, unterscheiden dürfen sich nur Merkmale aus `content.js`. Gleicher Code = gleiche Personen wie vorher.

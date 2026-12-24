@@ -34,7 +34,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = dict(device_scale_factor=2)
 
-    # Who is it? – Personenauswahl der ratenden Person, 4 Spalten
+    # Who is it? – acht Personen in 4 Spalten
     pg = b.new_page(viewport={"width": 1024, "height": 900}, **ctx)
     pg.goto(BASE + "who-is-it/")
     clicks(pg, ["[data-act=join]"]); pg.fill("input", WIO_CODE); clicks(pg, ["[data-act=doJoin]"])
@@ -42,7 +42,8 @@ with sync_playwright() as p:
         clicks(pg, ["[data-act=start]"])
     box = pg.evaluate("""() => {
       const grid = document.querySelector('.lineup');
-      grid.style.gridTemplateColumns = 'repeat(3, 1fr)'; grid.style.width = "500px"; grid.style.margin = '0 auto';
+      document.querySelectorAll('.suspect:nth-child(n+9)').forEach(e => e.remove());
+      grid.style.gridTemplateColumns = 'repeat(4, 1fr)'; grid.style.width = "640px"; grid.style.margin = '0 auto';
       const r = grid.getBoundingClientRect(); return {x:r.left, y:r.top, w:r.width, h:r.height}; }""")
     pg.wait_for_timeout(200)
     h = box["h"] + 36; w = h * 2
@@ -54,7 +55,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1024, "height": 768}, reduced_motion="reduce", **ctx)
     pg.goto(BASE + "reactor-rescue/"); pg.wait_for_timeout(500)
     r = pg.locator(".core").bounding_box()
-    h = r["height"] * 1.35; w = h * 2
+    h = r["height"] * 1.2; w = h * 2
     cx = r["x"] + r["width"] / 2; cy = r["y"] + r["height"] / 2
     pg.evaluate("document.querySelector('.title,.lead,.stack') && document.querySelectorAll('.title,.lead,.stack').forEach(e => e.style.visibility = 'hidden')")
     save(pg.screenshot(clip={"x": cx - w / 2, "y": max(0, cy - h / 2), "width": w, "height": h}), "reactor-rescue")
@@ -64,7 +65,15 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1024, "height": 768}, **ctx)
     pg.goto(BASE + "spot-the-difference/")
     clicks(pg, ["[data-act=new]", "[data-act=level]", "[data-act=toIntro]", "[data-act=start]"])
-    save(pg.screenshot(clip={"x": 26, "y": 66, "width": 972, "height": 556}), "spot-the-difference", fy=0.45)
+    pg.wait_for_timeout(4200)   # Countdown
+    save(pg.screenshot(clip={"x": 40, "y": 76, "width": 944, "height": 520}), "spot-the-difference", fy=0.45)
+    pg.close()
+
+    # Front Page – zwei Zeitungen vom Startbildschirm
+    pg = b.new_page(viewport={"width": 1024, "height": 900}, **ctx)
+    pg.goto(BASE + "front-page/"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelectorAll('.title,.lead,.stack').forEach(e => e.style.visibility = 'hidden')")
+    save(pg.screenshot(clip={"x": 232, "y": 12, "width": 560, "height": 280}), "front-page")
     pg.close()
 
     # Im Rhythmus des Nils – Ernte am Fluss, ohne Beschriftungen

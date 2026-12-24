@@ -51,6 +51,17 @@ export const GAMES = [
   },
   {
     subject: "englisch",
+    title: "Front Page",
+    href: "front-page/",
+    image: "shared/thumbs/front-page.webp",
+    text: "A reporter at the scene, an editor in the newsroom. Check the facts, stop the rumors and write tomorrow's front page!",
+    players: 2,
+    minutes: [20, 25],
+    grades: [9, 10],
+    stage: "alpha"
+  },
+  {
+    subject: "englisch",
     title: "Reactor Rescue",
     href: "reactor-rescue/",
     image: "shared/thumbs/reactor-rescue.webp",

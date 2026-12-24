@@ -30,3 +30,8 @@ Der **Expert** hat das Handbuch, sieht aber den Reaktor nicht. Rollenwechsel nac
 - Ob die Begriffe auch im Engineer-Level ans Ende des Moduls wandern (Rob entscheidet nach Test).
 - Module Coolant (Einfüllstutzen) und Symbols (abstrakte Zeichen, ab Engineer), Level Chief Engineer.
 - Regelvarianten für wiederholten Einsatz.
+
+## Neues Handbuch in jedem Spiel (24.12.2026, von Claude selbstständig umgesetzt, mit Rob zu prüfen)
+- Setzt den offenen Punkt „Regelvarianten für wiederholten Einsatz“ um: Tabellen (K-12, K-40, Table R, A, B, C) und die Reihenfolge der Code-Regeln werden aus dem Spielcode gemischt.
+  Anweisungen A–H, Begriffe und Aufbau bleiben gleich. Sinnlose Kombinationen sind ausgeschlossen (`never` in `rules.js`). Abschalten: `newManualEveryGame: false`.
+- Grafik: Reaktorkern wird mit Zeit und Fehlern heißer (blau → orange → rot), Weltraum-Hintergrund, Handbuch immer auf hellem Papier, Comic-Explosion.

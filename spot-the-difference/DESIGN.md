@@ -84,3 +84,7 @@ Hier sprechen beide gleich viel und wechseln ständig zwischen Beschreiben, Frag
 
 ## Nächster Schritt
 Beide Szenen mit Klasse 6 testen. Danach entscheiden: Punktestand, „Oops, German!“, weitere Szenen (z. B. classroom, market).
+
+## Tipp-Fragen und hellere Szenen (24.12.2026, von Claude selbstständig umgesetzt, mit Rob zu prüfen)
+- **Hint (−15 s):** zeigt zwei Fragen an den Partner, eine führt zu einem Unterschied, die andere nicht. So hilft der Tipp beim Weitersprechen, ohne die Lösung zu verraten. Wert: `hintSeconds`.
+- Szenen heller und klarer (Papierstruktur schwächer, Kinder, Tapete, Boden, Baum, Teich). Becher enger gestellt, weil der Arm des Jungen den letzten verdecken konnte. Unterschiede und Tippflächen unverändert.

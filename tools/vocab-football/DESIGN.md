@@ -39,3 +39,8 @@ Die didaktischen Leitlinien aus `CLAUDE.md` gelten für die Edu-Games, nicht fü
 - Undo (↶) nimmt Fehlklicks Schritt für Schritt zurück.
 - Tastatur: ← / → richtig links/rechts, ↓ Not yet, S Skip, Enter nächstes Wort, Z Undo, F Vollbild.
 - Klänge werden im Browser erzeugt (keine Dateien), abschaltbar.
+
+## Zweite Chance und Stadion (24.12.2026, von Claude selbstständig umgesetzt, mit Rob zu prüfen)
+- Ein mit Skip übersprungenes Wort kommt nach vier anderen Wörtern noch einmal („Second chance“, Wert `secondChanceAfter`, 0 = aus).
+- Menü → „Words to practise“: alle übersprungenen Wörter mit Übersetzung, kopierbar als `Englisch ; Deutsch`. Bleibt nur bis zum Ende des Spiels.
+- Grafik: Spielfiguren von oben, Passer laufen mit, Tribünen mit Fans in Teamfarben, die bei einem Tor springen. Der Schatten um das ganze Feld ist entfernt (spart Rechenleistung).

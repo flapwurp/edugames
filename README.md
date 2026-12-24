@@ -11,6 +11,7 @@ Läuft im Browser (iPad Safari), ohne Anmeldung, ohne Server, ohne Datenspeicher
 |---|---|---|
 | [Who is it?](who-is-it/) | Kl. 5–7 | Personen beschreiben (has got, is wearing), Fragen stellen; Team- und Versus-Modus |
 | [Reactor Rescue](reactor-rescue/) | Kl. 8–9 | Bedienungsanleitung lesen, Konditionalsätze, präzise beschreiben und anweisen |
+| [Front Page](front-page/) | Kl. 9 (Alpha) | Reporter und Redaktion prüfen gemeinsam Fakten (Zeugen, Foto, Listen, Gerüchte) und schreiben eine Titelseite: reported speech, according to, quality vs. popular newspaper, headlines |
 | [Spot the Difference](spot-the-difference/) | Kl. 6 (Prototyp) | Zwei fast gleiche Bilder (Geburtstagsfeier, Park): beschreiben, fragen, widersprechen – there is/are, Präpositionen, Farben, Zahlen, present progressive |
 | [Im Rhythmus des Nils](im-rhythmus-des-nils/) | Geschichte Kl. 6 | Einzelspiel (iPad quer): vier Jahre am Nil – Flut, Schlamm, Kalender, Arbeitskraft und Gesten, Schaduf, Deich, Vorräte, Berufe; Quellencheck und Urteil „Ein Geschenk des Nils?“ · [Grafik-Galerie](im-rhythmus-des-nils/galerie.html) |
 
@@ -49,6 +50,7 @@ Texte, Redemittel, Zeiten und Level stehen jeweils in `content.js`:
 
 - `who-is-it/content.js` – Level, Redemittel, Merkmale der Personen
 - `reactor-rescue/content.js` – Level, Zeiten, Redemittel, Glossar
+- `front-page/content.js` – Geschichten (Fakten, Zeugenaussagen, Listen, Artikelsätze), Zeitungen, Zeit, Redemittel, Glossar
 - `spot-the-difference/content.js` – Level, Zeit, Zeitabzug für Fehltipps, Redemittel, Wörter für die Sätze in der Auflösung
 - `tools/vocab-football/content.js` – Vokabellisten (Englisch ; Deutsch, eine Zeile pro Vokabel) und Torwart-Stärke
 - `im-rhythmus-des-nils/content.js` – alle Texte, Zahlen (Ernte, Bedarf, Arbeitskraft und Kosten jeder Arbeit, Schaduf-Eimer, Dorfspeicher, Berufe), Merksätze, Quelle (Nilhymnus), Begriffe
@@ -66,6 +68,7 @@ scripts/thumbs.py     erzeugt die Vorschaubilder in shared/thumbs/ (Python, Play
 shared/               gemeinsamer Code (Zufall aus dem Spielcode, Sitzung, Sync, Dialoge, Schriften)
 who-is-it/            app.js (Bildschirme) · people.js (Personen erzeugen/zeichnen) · content.js · style.css
 reactor-rescue/       app.js (Bildschirme) · rules.js (Reaktor + Regeln) · manual.js (Handbuch) · content.js · style.css
+front-page/           app.js (Bildschirme) · story.js (Fakten, Zeugen, Gerüchte aus dem Code, Schlagzeilen-Tipps) · scenes.js (Pressefotos) · content.js · style.css
 spot-the-difference/  app.js (Bildschirme) · spot.js (Bilder und Unterschiede aus dem Code, Tippen prüfen, Sätze) · party.js / park.js (Szenen: Orte, Zeichnungen) · figures.js (Kinder, Tiere, Dinge) · content.js · style.css
 im-rhythmus-des-nils/ app.js (Bildschirme) · gesture.js (Wischgesten) · sim.js (Ablauf, Ernte, Arbeitskraft, Versorgung) · scene.js (Querschnitt) · assets.js (Zeichnungen) · galerie.html · content.js
 tools/vocab-football/ app.js (Bildschirme, Spielfeld, Wischen, Klänge) · match.js (Ablauf, Torschuss, Listen lesen) · content.js · style.css
