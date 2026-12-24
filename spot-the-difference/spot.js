@@ -222,3 +222,41 @@ export function sentence(r, diff, player){
   }
   return "";
 }
+
+
+/* ---------- hints ---------- */
+/* The question a player can ask to find out about a thing in the partner's picture. */
+export function question(r, diff){
+  const { words: W, art } = SCENES[r.scene];
+  const T = W.things[diff.id] || {}, def = art.OBJECTS.find(d => d.id === diff.id);
+  const be = T.plural ? "are" : "is";
+  switch (diff.type){
+    case "missing": return `Is there ${T.a} in your picture?`;
+    case "place": return `Where is ${T.the}?`;
+    case "colour": return T.clothes ? `What colour is ${T.the}'s ${T.clothes}?` : `What colour ${be} ${T.the}?`;
+    case "number": {
+      const N = def.countWord ? W.things[def.countWord] : T;
+      return `How many ${N.many} are there ${N.where}?`;
+    }
+    case "activity": return `What is ${T.the} doing?`;
+    case "hat": return `Is ${T.the} wearing ${W.things.hat.a}?`;
+    case "hatColour": return `What colour is ${T.the}'s ${W.things.hat.the}?`;
+    case "weather": return "What's the weather like in your picture?";
+  }
+  return "";
+}
+/* Two questions: one about a difference this player hasn't found yet, one about something that is
+   the same in both pictures. Same game, same player, same finds = same hint. null = everything found. */
+export function hintFor(r, player, found){
+  const open = r.diffs.map((_, i) => i).filter(i => !found.has(i));
+  if (!open.length) return null;
+  const rng = roundRng(r.code * 7 + player, r.round * 31 + found.size);
+  const diff = pick(rng, open);
+  const { art } = SCENES[r.scene];
+  const ids = new Set(r.diffs.map(d => d.id));
+  const same = art.OBJECTS.filter(d => !ids.has(d.id) && r.a[d.id]).flatMap(d => d.diffs
+    .filter(t => t !== "hat" && !(t === "hatColour" && !r.a[d.id].hat)).map(type => ({ id: d.id, type })));
+  const questions = [question(r, r.diffs[diff])];
+  if (same.length) questions.push(question(r, pick(rng, same)));
+  return { diff, questions: shuffle(questions, rng) };
+}

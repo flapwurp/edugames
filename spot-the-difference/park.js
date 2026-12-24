@@ -96,7 +96,9 @@ function land(sky){
   s += `<path d="M0 440 Q330 360 720 430 Q1060 490 1400 410 V800 H0 Z" fill="url(#pk-far)"/>
     <path d="M0 490 Q500 450 1400 500 V800 H0 Z" fill="url(#pk-near)"/>
     <path d="M860 800 Q880 640 780 520 Q770 500 800 494 L830 494 Q900 600 990 800 Z" fill="#ead6aa" stroke="#c9b07e" stroke-width="3"/>`;
-  for (const [x, y] of [[620, 640], [1080, 720], [340, 760], [1330, 760], [560, 560], [940, 520]])
+  s += `<g fill="#cdb484"><ellipse cx="866" cy="600" rx="9" ry="4"/><ellipse cx="900" cy="668" rx="12" ry="5"/><ellipse cx="914" cy="742" rx="13" ry="6"/><ellipse cx="950" cy="772" rx="9" ry="4"/><ellipse cx="826" cy="540" rx="7" ry="3"/></g>
+    <path d="M0 560 Q420 520 760 552 M960 560 Q1180 536 1400 556 M0 640 Q240 618 380 634" fill="none" stroke="#b5e596" stroke-width="10" stroke-linecap="round" opacity=".45"/>`;
+  for (const [x, y] of [[620, 640], [1080, 720], [340, 760], [1330, 760], [560, 560], [940, 520], [240, 720], [760, 690], [1000, 610], [80, 560], [1290, 520], [470, 520]])
     s += `<path d="M${x} ${y} l6 -14 l6 14 M${x + 14} ${y} l5 -10 l5 10" fill="none" stroke="#5fa548" stroke-width="3" stroke-linecap="round"/>`;
   return s;
 }
@@ -106,6 +108,8 @@ function tree(){
   return `<path d="M165 650 L175 300 L215 300 L222 650 Z" fill="#8b5a2b" ${ST}/>
     <g fill="#4f9d5b" stroke="#2f6b3a" stroke-width="3">${crown.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
     <g fill="#5fae63">${crown.map(([x, y, r]) => `<circle cx="${x - r * 0.15}" cy="${y - r * 0.15}" r="${r * 0.75}"/>`).join("")}</g>
+    <g fill="none" stroke="#8ed28a" stroke-width="6" stroke-linecap="round" opacity=".85">${crown.map(([x, y, r]) => `<path d="M${r1(x - r * 0.55)} ${r1(y - r * 0.2)} q${r1(r * 0.12)} ${r1(-r * 0.36)} ${r1(r * 0.5)} ${r1(-r * 0.42)} M${r1(x + r * 0.05)} ${r1(y + r * 0.25)} q${r1(r * 0.12)} ${r1(-r * 0.16)} ${r1(r * 0.3)} ${r1(-r * 0.12)}"/>`).join("")}</g>
+    <path d="M184 420 q6 40 -2 90 M204 380 q-5 60 3 130 M190 560 q8 30 2 70" fill="none" stroke="#6b4220" stroke-width="4" stroke-linecap="round"/>
     <path d="M205 330 Q260 300 352 288" fill="none" stroke="${OL}" stroke-width="22" stroke-linecap="round"/>
     <path d="M205 330 Q260 300 352 288" fill="none" stroke="#8b5a2b" stroke-width="16" stroke-linecap="round"/>`;
 }
@@ -133,7 +137,7 @@ function birds(state){
 
 const DUCK_POS = [[1150, 612], [1232, 630], [1300, 600], [1206, 580]];
 function pond(state){
-  let s = `<ellipse cx="1230" cy="612" rx="156" ry="54" fill="#6fb3e0" ${ST}/>
+  let s = `<ellipse cx="1230" cy="612" rx="156" ry="54" fill="#c9b07e" ${ST}/><ellipse cx="1230" cy="609" rx="146" ry="46" fill="#58aee6"/><ellipse cx="1200" cy="598" rx="96" ry="24" fill="#8fd0f5" opacity=".7"/>
     <path d="M1130 630 q16 -6 32 0 M1270 640 q16 -6 32 0 M1180 592 q14 -5 28 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
     <path d="M1372 600 l-6 -46 M1382 606 l4 -50 M1362 610 l-14 -38" stroke="#2f6b3a" stroke-width="4" stroke-linecap="round"/>
     <g fill="#7a4a25"><ellipse cx="1366" cy="552" rx="5" ry="12"/><ellipse cx="1386" cy="556" rx="5" ry="12"/></g>`;

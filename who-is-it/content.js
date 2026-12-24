@@ -27,6 +27,33 @@ export const CONFIG = {
     team:   { name: "Team game", info: "Work together: one of you describes, the other one asks and guesses." },
     versus: { name: "Versus",    info: "Like the board game: you both have a secret person. Take turns asking. Who finds the other person first?" }
   },
+  /* Round cards (team game): round 1 is always "free". Every other round has a special rule, so the four rounds
+     feel different and need different language. useTwists: false = all rounds are free.
+     describer / guesser = the rule for each player, phrases = key phrases for the describer in this round. */
+  useTwists: true,
+  memorySeconds: 20,         // "Memory round": how long the describer sees the person
+  peeks: 2,                  // "Memory round": how often the describer may look again (5 seconds each)
+  twists: {
+    free:      { icon: "💬", name: "Free round",
+                 describer: "Describe your person and answer questions. Say as much as you can!",
+                 guesser: "Listen, then ask about everything your partner didn't say." },
+    yesno:     { icon: "🤐", name: "Yes or no",
+                 describer: "Don't describe! Only answer with short answers: Yes, … / No, …",
+                 guesser: "Your partner only answers yes/no questions. Every question counts!",
+                 phrases: ["Yes, he/she has. / No, he/she hasn't.", "Yes, he/she is. / No, he/she isn't.", "Sorry, that isn't a yes/no question."] },
+    memory:    { icon: "🧠", name: "Memory round",
+                 describer: "You only see the person for a short time. Look carefully and remember!",
+                 guesser: "Your partner has to remember the person. Ask quickly!",
+                 phrases: ["I think this person has got …", "I'm sure this person is wearing …", "I can't remember. Let me look again."] },
+    nocolours: { icon: "🎨", name: "No colours",
+                 describer: "No colour words – not for hair, skin or clothes!",
+                 guesser: "No colour words in your questions – not for hair, skin or clothes!",
+                 phrases: ["This person has got … hair. (long / curly / …)", "This person is wearing …", "Sorry, no colours in this round!"] },
+    negative:  { icon: "🚫", name: "Say what's NOT there",
+                 describer: "Only say what your person hasn't got or isn't wearing. You may answer questions with yes or no.",
+                 guesser: "Your partner only says what is not there. Cross out people and ask!",
+                 phrases: ["This person hasn't got …", "This person isn't wearing …", "Yes, that's right. / No, that's wrong."] }
+  },
   stars: [3, 2, 1],          // stars for a correct guess on the 1st, 2nd, 3rd+ try
   germanPenalty: 1,          // stars lost when you tap "Oops, German!"
   keyPhrases: {              // always visible during a round

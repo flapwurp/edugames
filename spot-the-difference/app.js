@@ -1,6 +1,6 @@
 /* Spot the Difference – screens and controls */
 import { CONFIG, COLOURS } from "./content.js";
-import { makeRound, pictureFor, hitTest, sentence, SCENES, sceneFor } from "./spot.js";
+import { makeRound, pictureFor, hitTest, sentence, hintFor, SCENES, sceneFor } from "./spot.js";
 import { levelOf, validCode, newCode, createStore } from "../shared/session.js";
 import { sfx, confetti, burst, floater, countdown, toggleMute, isMuted, starCount, starsHTML } from "./fx.js";
 import { esc, clockText, keyStrip, openSheet, closeSheet, sheetOpen, confirmQuit, toast, clearToast } from "../shared/ui.js";
@@ -64,16 +64,16 @@ const paintDefs = (w, h) => `<defs>
   </filter>
   <filter id="sd-ink" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="wave"/>
-    <feDisplacementMap in="SourceGraphic" in2="wave" scale="7" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+    <feDisplacementMap in="SourceGraphic" in2="wave" scale="4" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
     <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/>
-    <feColorMatrix values="0.42 0 0 0 0.79  0.42 0 0 0 0.79  0.42 0 0 0 0.79  0 0 0 0 1" result="grain"/>
+    <feColorMatrix values="0.2 0 0 0 0.9  0.2 0 0 0 0.9  0.2 0 0 0 0.9  0 0 0 0 1" result="grain"/>
     <feTurbulence type="fractalNoise" baseFrequency="0.007" numOctaves="3" seed="11"/>
-    <feColorMatrix values="0.32 0 0 0 0.84  0.32 0 0 0 0.84  0.28 0 0 0 0.87  0 0 0 0 1" result="wash"/>
+    <feColorMatrix values="0.14 0 0 0 0.93  0.12 0 0 0 0.94  0.1 0 0 0 0.95  0 0 0 0 1" result="wash"/>
     <feBlend in="drawn" in2="grain" mode="multiply" result="g1"/>
     <feBlend in="g1" in2="wash" mode="multiply"/>
   </filter>
   <radialGradient id="sd-light" cx=".26" cy=".16" r=".8"><stop offset="0" stop-color="#fff7d6" stop-opacity=".34"/><stop offset=".6" stop-color="#fff7d6" stop-opacity="0"/></radialGradient>
-  <radialGradient id="sd-vig" cx=".5" cy=".48" r=".78"><stop offset=".58" stop-color="#2a1840" stop-opacity="0"/><stop offset="1" stop-color="#2a1840" stop-opacity=".26"/></radialGradient>
+  <radialGradient id="sd-vig" cx=".5" cy=".48" r=".78"><stop offset=".58" stop-color="#2a1840" stop-opacity="0"/><stop offset="1" stop-color="#2a1840" stop-opacity=".18"/></radialGradient>
 </defs>`;
 
 /* A picture as SVG; marks = [{ box, n, kind }] drawn on top (in their own layer, so the picture is painted only once) */
@@ -186,10 +186,11 @@ function play(){
   $app.innerHTML = bar(stats) + `<div class="timebar"><i id="timefill"></i></div><main class="playwrap">
     <div class="scene">${pictureSVG(S.round, pictureFor(data, S.player), [], "pic")}</div>
     <div class="actionbar">
-      ${keyStrip(CONFIG.keyPhrases, "both")}
+      <div class="talk" id="talk">${keyStrip(CONFIG.keyPhrases, "both")}</div>
       <div class="buttons">
-        <button class="btn secondary small" data-act="phrases">More phrases</button>
-        <button class="btn secondary small" data-act="oops">Oops, German! (−${CONFIG.germanSeconds} s)</button>
+        <button class="btn small hintbtn" id="hintBtn" data-act="hint">💡 Hint<small>−${CONFIG.hintSeconds} s</small></button>
+        <button class="btn secondary small" data-act="phrases">Phrases</button>
+        <button class="btn secondary small" data-act="oops">Oops, German!<small>−${CONFIG.germanSeconds} s</small></button>
       </div>
     </div>
   </main>`;
@@ -218,6 +219,25 @@ function updateFound(){
     el.setAttribute("aria-label", `Found ${R.found.size} of ${R.data.diffs.length}`);
     el.innerHTML = R.data.diffs.map((_, i) => `<i class="${i < R.found.size ? "on" : ""}${i === R.found.size - 1 ? " new" : ""}">★</i>`).join("");
   }
+}
+/* Hint: two questions to ask the partner. One of them is about a difference, the other one isn't –
+   only the partner's answers show which one. The card stays until the difference is found or it is closed. */
+function hint(){
+  if (!R || R.ended || R.hint) return;
+  const h = hintFor(R.data, S.player, R.found);
+  if (!h) return;
+  R.hint = h;
+  document.getElementById("talk").innerHTML = `<div class="hintcard" role="status"><b>Ask your partner:</b>
+    ${h.questions.map(q => `<p>${esc(q)}</p>`).join("")}<small>One of these questions leads to a difference.</small>
+    <button data-act="closeHint" aria-label="Close hint">✕</button></div>`;
+  document.getElementById("hintBtn").disabled = true;
+  sfx.tap(); penalty(CONFIG.hintSeconds);
+}
+function closeHint(){
+  if (!R || !R.hint) return;
+  R.hint = null;
+  document.getElementById("talk").innerHTML = keyStrip(CONFIG.keyPhrases, "both");
+  document.getElementById("hintBtn").disabled = false;
 }
 function penalty(seconds){
   R.deadline -= seconds * 1000;
@@ -253,6 +273,7 @@ function tap(e){
     return;
   }
   R.found.add(hit);
+  if (R.hint && R.hint.diff === hit) closeHint();
   burst(e.clientX, e.clientY); floater(e.clientX, e.clientY, `${R.found.size} / ${R.data.diffs.length}`);
   for (const b of R.data.diffs[hit].boxes){
     addMark(`<ellipse cx="${b.x + b.w / 2}" cy="${b.y + b.h / 2}" rx="${b.w / 2 - 6}" ry="${b.h / 2 - 6}" class="mark found pop"/>`);
@@ -355,6 +376,7 @@ function howto(){
       <li>Your pictures are almost the same, but there are some differences. Describe your picture and ask questions.</li>
       <li>Found a difference? <b>Both of you tap it</b> in your picture.</li>
       <li>A tap where there is no difference costs ${CONFIG.wrongTapSeconds} seconds. So talk first, then tap!</li>
+      <li>Are you stuck? Tap <b>💡 Hint</b> (−${CONFIG.hintSeconds} s). You get two questions to ask your partner – one of them leads to a difference.</li>
       <li>Speak English only. If you speak German, tap <b>Oops, German!</b> – that costs ${CONFIG.germanSeconds} seconds.</li>
     </ol>`);
 }
@@ -363,7 +385,7 @@ function howto(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]");
   if (!t) return;
-  if (t.tagName === "BUTTON" && !["mute", "start", "oops"].includes(t.dataset.act)) sfx.tap();
+  if (t.tagName === "BUTTON" && !["mute", "start", "oops", "hint"].includes(t.dataset.act)) sfx.tap();
   switch (t.dataset.act){
     case "home": S = store.fresh(); save(); go("home"); break;
     case "new": go("newgame"); break;
@@ -376,6 +398,8 @@ document.addEventListener("click", e => {
     case "oops":
       if (R && !R.ended){ sfx.miss(); penalty(CONFIG.germanSeconds); toast(`−${CONFIG.germanSeconds} s – keep going in English!`); }
       break;
+    case "hint": hint(); break;
+    case "closeHint": closeHint(); break;
     case "next": nextRound(); break;
     case "restart": S = store.fresh(); save(); go("home"); break;
     case "phrases": phrases(); break;

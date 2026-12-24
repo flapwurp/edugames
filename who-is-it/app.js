@@ -1,6 +1,6 @@
 /* Who is it? – screens and controls (team game and versus) */
 import { CONFIG, FEATURES } from "./content.js";
-import { FEATURE_KEYS, makeRound, makeBoard, modeOf, codeFor, randomPerson, avatarSVG } from "./people.js";
+import { FEATURE_KEYS, makeRound, makeBoard, modeOf, codeFor, randomPerson, avatarSVG, twistFor } from "./people.js";
 import { mulberry32 } from "../shared/random.js";
 import { levelOf, validCode, firstRolePlayer, createStore } from "../shared/session.js";
 import { esc, clockText, starText, keyStrip, openSheet, closeSheet, sheetOpen, confirmQuit, toast, clearToast } from "../shared/ui.js";
@@ -17,6 +17,13 @@ const mode = () => modeOf(S.code);
 const myRole = () => (firstRolePlayer(S.round) === S.player ? "describer" : "guesser");
 const level = () => CONFIG.levels[levelOf(S.code)];
 const save = () => store.save(S);
+const twistId = () => twistFor(S.code, S.round);
+const twist = () => CONFIG.twists[twistId()];
+/* The rule of this round, always visible while playing */
+const twistCard = (role, small = false) => {
+  const t = twist();
+  return `<div class="twist t-${twistId()}${small ? " small" : ""}"><span class="ti" aria-hidden="true">${t.icon}</span><div><b>${esc(t.name)}</b><p>${esc(t[role])}</p></div></div>`;
+};
 
 function go(screen){ clearToast(); S.screen = screen; save(); render(); window.scrollTo(0, 0); }
 
@@ -39,7 +46,7 @@ function render(){
 /* --- Home --- */
 function home(){
   const rng = mulberry32(Date.now() >>> 0);
-  const faces = [0, 1, 2, 3].map(() => `<div class="frame">${avatarSVG(randomPerson(rng))}</div>`).join("");
+  const faces = [0, 1, 2, 3, 4].map(() => `<div class="frame">${avatarSVG(randomPerson(rng))}</div>`).join("");
   $app.innerHTML = `<main class="wrap center">
     <div class="hero-lineup">${faces}</div>
     <h1 class="title">Who is it?</h1>
@@ -125,7 +132,7 @@ function intro(){
     const text = role === "describer"
       ? `<h2>You describe</h2><p>You see <b>one person</b>. Describe this person to your partner and answer their questions.</p><p>Don't show your screen!</p>`
       : `<h2>You guess</h2><p>You see <b>${level().suspects} people</b>. Ask your partner questions. Tap the right person, then tap <b>That's my guess</b>.</p><p>Tap ✕ to cross out people.</p>`;
-    card = `<div class="rolecard ${role}"><span class="role ${role}">Player ${S.player}</span>${text}</div>`;
+    card = `<div class="rolecard ${role}"><span class="role ${role}">Player ${S.player}</span>${text}</div>${twistCard(role)}`;
   }
   $app.innerHTML = bar() + `<main class="wrap center">
     <p class="roundno">${mode() === "versus" ? "Game" : "Round"} ${S.round} of ${CONFIG.roundsPerGame}</p>
@@ -149,11 +156,13 @@ function playTeam(){
   R = { data, wrong: 0, out: new Set(), selected: null, ended: false, deadline: Date.now() + level().seconds * 1000, timer: null };
   if (myRole() === "describer"){
     $app.innerHTML = bar() + `<main class="wrap">
-      <div class="playhead"><span class="role describer">You describe</span><p class="task">Describe this person. Answer your partner's questions.</p><div class="timer" id="timer"></div></div>
-      <div class="target"><div class="frame">${avatarSVG(data.people[data.target])}</div></div>
+      <div class="playhead"><span class="role describer">You describe</span><p class="task">Don't show your screen!</p><div class="timer" id="timer"></div></div>
+      ${twistCard("describer", true)}
+      <div class="target" id="target"><div class="frame">${avatarSVG(data.people[data.target])}</div><div class="curtain" aria-hidden="true">?</div></div>
+      ${twistId() === "memory" ? `<div class="peekrow"><span id="peekinfo"></span><button class="btn secondary small" id="peekBtn" data-act="peek" disabled>Look again</button></div>` : ""}
       <p class="tip">Talk about hair, face, jewellery, clothes, colours and patterns.</p>
       <div class="actionbar">
-        ${keyStrip(CONFIG.keyPhrases.describer, "describer")}
+        ${keyStrip(twist().phrases || CONFIG.keyPhrases.describer, "describer")}
         <button class="btn secondary small" data-act="phrases">More phrases</button>
         <button class="btn secondary small" data-act="oops">Oops, German! (−${CONFIG.germanPenalty} ★)</button>
         <button class="btn grow" data-act="partnerFound">My partner found the person</button>
@@ -162,6 +171,7 @@ function playTeam(){
   } else {
     $app.innerHTML = bar() + `<main class="wrap">
       <div class="playhead"><span class="role guesser">You guess</span><p class="task">Ask questions. Who is it?</p><div class="timer" id="timer"></div></div>
+      ${twistCard("guesser", true)}
       <div class="lineup" id="lineup">${suspectCards(data.people)}</div>
       <div class="actionbar">
         ${keyStrip(CONFIG.keyPhrases.guesser, "guesser")}
@@ -171,9 +181,21 @@ function playTeam(){
       </div>
     </main>`;
   }
+  if (myRole() === "describer" && twistId() === "memory"){ R.peeks = CONFIG.peeks; R.seeUntil = Date.now() + CONFIG.memorySeconds * 1000; }
   tick();
   R.timer = setInterval(tick, 250);
 }
+/* Memory round: the picture is covered when the time is up */
+function memory(){
+  if (!R || !R.seeUntil) return;
+  const left = Math.ceil((R.seeUntil - Date.now()) / 1000), open = left > 0;
+  document.getElementById("target").classList.toggle("covered", !open);
+  const b = document.getElementById("peekBtn"), i = document.getElementById("peekinfo");
+  b.disabled = open || R.peeks < 1;
+  b.textContent = `Look again (${R.peeks} left)`;
+  i.textContent = open ? `Remember! ${left} s` : "What do you remember?";
+}
+function peek(){ if (R && R.peeks > 0){ R.peeks--; R.seeUntil = Date.now() + 5000; memory(); } }
 
 function playVersus(){
   const data = makeBoard(S.code, S.round);
@@ -202,6 +224,7 @@ function tick(){
   const left = Math.max(0, Math.ceil((R.deadline - Date.now()) / 1000));
   const el = document.getElementById("timer");
   if (el){ el.textContent = clockText(left); el.classList.toggle("low", left <= 20); }
+  memory();
   if (left <= 0) endRound({ timeUp: true });
 }
 function stopTimer(){ if (R && R.timer){ clearInterval(R.timer); R.timer = null; } }
@@ -356,7 +379,8 @@ function howto(){
       <li>Player 1 starts a new game and tells Player 2 the code.</li>
       <li>Sit back to back. Don't show your screen!</li>
       <li>The describer describes the person. The guesser asks questions and taps the right person.</li>
-      <li>Swap roles after every round.</li>
+      <li>Swap roles after every round. From round 2 on, a <b>round card</b> gives you a special rule, e.g. “No colours”.</li>
+      <li>Did you break the rule? Your partner says “Stop!” and you start your sentence again.</li>
       <li>Speak English only. If you speak German, tap <b>Oops, German!</b> and lose a star.</li>
     </ol>
     <p>Stars: right on the first try ★★★ · second try ★★ · later ★</p>
@@ -384,6 +408,7 @@ document.addEventListener("click", e => {
     case "doJoin": doJoin(); break;
     case "start": go("play"); break;
     case "pick": pick(+t.dataset.idx); break;
+    case "peek": peek(); break;
     case "cross": e.stopPropagation(); cross(+t.dataset.idx); break;
     case "guess": guess(); break;
     case "confirmGuess": closeSheet(); endVersus(R.selected === R.theirs ? "found" : "wrong"); break;

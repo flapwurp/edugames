@@ -10,6 +10,7 @@ export const CONFIG = {
   pictureStyle: "storybook",    // "storybook" = painted look (light, shadows, paper) · "flat" = plain drawing
   wrongTapSeconds: 30,          // a tap where there is no difference costs this many seconds
   germanSeconds: 10,            // "Oops, German!" costs this many seconds
+  hintSeconds: 15,              // a hint (two questions to ask your partner) costs this many seconds
   /* What makes a level harder is the number of things in the picture (extras),
      not the number of differences: more things, but only a few more differences. */
   levels: {

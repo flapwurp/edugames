@@ -78,18 +78,23 @@ export function boxOf(id, state){
 
 /* ---------- room ---------- */
 function room(){
-  let s = `<rect width="1400" height="470" fill="#fdeedd"/>`;
-  for (let x = 0; x < 1400; x += 70) s += `<rect x="${x}" width="35" height="470" fill="#f9e4cc"/>`;
+  let s = `<rect width="1400" height="470" fill="#d8efe9"/>`;
+  for (let x = 0; x < 1400; x += 100) s += `<rect x="${x}" width="50" height="470" fill="#c8e6df"/>`;
+  for (let row = 0; row < 7; row++) for (let x = 0; x < 14; x++){
+    const cx = x * 100 + (row % 2 ? 75 : 25), y = 40 + row * 62;
+    s += `<path d="M${cx} ${y - 7} l5 7 l-5 7 l-5 -7 z" fill="#ffffff" opacity=".75"/>`;
+  }
   s += `<defs>
-      <linearGradient id="pt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9743f" stop-opacity=".30"/><stop offset=".55" stop-color="#b9743f" stop-opacity="0"/><stop offset="1" stop-color="#b9743f" stop-opacity=".16"/></linearGradient>
+      <linearGradient id="pt-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f77" stop-opacity=".26"/><stop offset=".5" stop-color="#2f6f77" stop-opacity="0"/><stop offset="1" stop-color="#2f6f77" stop-opacity=".12"/></linearGradient>
       <linearGradient id="pt-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f1f" stop-opacity=".30"/><stop offset=".35" stop-color="#6b3f1f" stop-opacity=".04"/><stop offset="1" stop-color="#fff1d6" stop-opacity=".16"/></linearGradient>
     </defs>
     <rect width="1400" height="470" fill="url(#pt-wall)"/>
-    <rect y="470" width="1400" height="330" fill="#d9b18a"/>
-    <path d="M0 540H1400M0 620H1400M0 710H1400" stroke="#c39a72" stroke-width="3"/>
-    <path d="M300 470V540M820 540V620M460 620V710M1100 710V800M120 710V800M1250 470V540" stroke="#c39a72" stroke-width="3"/>
+    <rect y="470" width="1400" height="330" fill="#e6bd8f"/>
+    <g fill="#dcae7c"><rect y="470" x="300" width="520" height="70"/><rect y="540" x="820" width="580" height="80"/><rect y="620" x="0" width="460" height="90"/><rect y="710" x="120" width="980" height="90"/></g>
+    <path d="M0 540H1400M0 620H1400M0 710H1400M300 470V540M820 540V620M460 620V710M1100 710V800M120 710V800M1250 470V540" stroke="#b98a5a" stroke-width="3"/>
+    <path d="M340 498 q90 10 190 0 M900 575 q120 14 260 0 M60 662 q130 14 260 2 M520 668 q180 14 330 0 M300 752 q160 12 380 0 M1140 660 q90 10 180 0" fill="none" stroke="#c99a68" stroke-width="3" stroke-linecap="round"/>
     <rect y="470" width="1400" height="330" fill="url(#pt-floor)"/>
-    <rect y="462" width="1400" height="14" fill="#fff6e8" stroke="${OL}" stroke-width="2"/>`;
+    <rect y="446" width="1400" height="28" fill="#ffffff" stroke="${OL}" stroke-width="2"/><path d="M0 455H1400" stroke="#cfdedb" stroke-width="3"/>`;
   s += `<path d="M350 20 Q870 76 1390 20" fill="none" stroke="${OL}" stroke-width="3"/>`;
   const flags = ["#2f6fd0", "#f5c518", "#7e4fc4", "#f08a24"];
   for (let i = 0; i < 15; i++){
@@ -148,7 +153,8 @@ function plant(){
   const shapes = leaves.map(([dx, y, rot]) => `<ellipse cx="${85 + dx}" cy="${y}" rx="18" ry="44" transform="rotate(${rot} ${85 + dx} ${y})"/>`).join("");
   return `<path d="${stems}" fill="none" stroke="#2f6b3a" stroke-width="10" stroke-linecap="round"/>
     <path d="${stems}" fill="none" stroke="#4f9d5b" stroke-width="5" stroke-linecap="round"/>
-    <g fill="#4f9d5b" stroke="#2f6b3a" stroke-width="3">${shapes}</g>
+    <g fill="#4fae62" stroke="#2f6b3a" stroke-width="3">${shapes}</g>
+    <g stroke="#9ad9a0" stroke-width="3" stroke-linecap="round">${leaves.map(([dx, y, rot]) => `<path d="M${85 + dx} ${y - 30} V${y + 30}" transform="rotate(${rot} ${85 + dx} ${y})"/>`).join("")}</g>
     <path d="M42 662 L128 662 L118 762 L52 762 Z" fill="#c8703c" ${ST}/>
     <rect x="34" y="650" width="102" height="18" rx="4" fill="#d9844f" ${ST}/>`;
 }
@@ -202,6 +208,7 @@ function sofa(state){
   return `<rect x="1000" y="420" width="360" height="150" rx="28" fill="${c}" ${ST}/>
     <rect x="1016" y="436" width="160" height="112" rx="20" fill="${light}" ${ST}/>
     <rect x="1186" y="436" width="160" height="112" rx="20" fill="${light}" ${ST}/>
+    <path d="M1034 452 H1150 M1204 452 H1320" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
     <rect x="1010" y="682" width="18" height="24" fill="${OL}"/><rect x="1332" y="682" width="18" height="24" fill="${OL}"/>
     <rect x="990" y="598" width="380" height="86" rx="14" fill="${dark}" ${ST}/>
     <rect x="996" y="552" width="368" height="56" rx="16" fill="${c}" ${ST}/>
@@ -252,9 +259,9 @@ function presents(state){
 function cups(state){
   let s = "";
   for (let i = 0; i < state.count; i++){
-    const x = 712 + i * 27;
-    s += `<path d="M${x} 486 H${x + 22} L${x + 19} 518 H${x + 3} Z" fill="#ffffff" ${ST}/>
-      <rect x="${x + 1}" y="494" width="20" height="7" fill="#7e4fc4"/>`;
+    const x = 712 + i * 24;
+    s += `<path d="M${x} 486 H${x + 20} L${x + 17} 518 H${x + 3} Z" fill="#ffffff" ${ST}/>
+      <rect x="${x + 1}" y="494" width="18" height="8" fill="#7e4fc4"/>`;
   }
   return s;
 }
@@ -269,6 +276,7 @@ export function drawPicture(p, opts = {}){
   const at = slots => MOVABLE.filter(id => p[id] && slots.includes(p[id].slot)).map(id => movable(id, p[id])).join("");
   return [
     room(),
+    p.window.weather === "sun" ? `<path d="M170 480 L430 480 L760 800 L330 800 Z" fill="#fff6c9" opacity=".38"/>` : "",
     f(windowSvg(p.window, p.bird)),
     v(plant()),
     p.clock ? v(clock(p.clock)) : "",

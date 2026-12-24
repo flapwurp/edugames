@@ -98,28 +98,41 @@ export function person(id, state, cx, B, hatType = "party"){
   const X = d => cx + d, Y = d => B - d;
   let s = `<ellipse cx="${cx}" cy="${Y(3)}" rx="64" ry="11" fill="#2a1840" opacity=".2"/>`;
   if (girl) s += `<path d="M${X(-44)} ${Y(258)} Q${X(-54)} ${Y(160)} ${X(-30)} ${Y(172)} L${X(30)} ${Y(172)} Q${X(54)} ${Y(160)} ${X(44)} ${Y(258)} Z" fill="${hair}" ${ST}/>`;
-  s += `<ellipse cx="${X(-18)}" cy="${Y(6)}" rx="16" ry="8" fill="#3b3b3b"/><ellipse cx="${X(18)}" cy="${Y(6)}" rx="16" ry="8" fill="#3b3b3b"/>`;
+  s += `<g fill="${girl ? "#5b4a86" : "#33475f"}" ${ST}><path d="M${X(-36)} ${Y(1)} Q${X(-38)} ${Y(18)} ${X(-20)} ${Y(18)} H${X(-6)} V${Y(1)} Z"/><path d="M${X(36)} ${Y(1)} Q${X(38)} ${Y(18)} ${X(20)} ${Y(18)} H${X(6)} V${Y(1)} Z"/></g>
+    <path d="M${X(-37)} ${Y(3)} H${X(-6)} M${X(6)} ${Y(3)} H${X(37)}" stroke="#ffffff" stroke-width="4"/>`;
   if (girl){
     s += `<rect x="${X(-20)}" y="${Y(100)}" width="12" height="94" fill="${skin}" stroke="${OL}" stroke-width="2"/>
       <rect x="${X(8)}" y="${Y(100)}" width="12" height="94" fill="${skin}" stroke="${OL}" stroke-width="2"/>
-      <path d="M${X(-30)} ${Y(205)} L${X(30)} ${Y(205)} L${X(58)} ${Y(95)} L${X(-58)} ${Y(95)} Z" fill="${c}" ${ST}/>`;
+      <path d="M${X(-30)} ${Y(205)} L${X(30)} ${Y(205)} L${X(58)} ${Y(95)} L${X(-58)} ${Y(95)} Z" fill="${c}" ${ST}/>
+      <path d="M${X(-54)} ${Y(106)} L${X(54)} ${Y(106)} M${X(-22)} ${Y(172)} L${X(-34)} ${Y(112)} M${X(22)} ${Y(172)} L${X(34)} ${Y(112)}" stroke="${shade(state.colour, -0.22)}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M${X(-18)} ${Y(206)} Q${cx} ${Y(184)} ${X(18)} ${Y(206)}" fill="#ffffff" stroke="${OL}" stroke-width="2.5"/>`;
   } else {
     s += `<rect x="${X(-30)}" y="${Y(112)}" width="26" height="106" fill="#3d5a80" ${ST}/>
       <rect x="${X(4)}" y="${Y(112)}" width="26" height="106" fill="#3d5a80" ${ST}/>
       <rect x="${X(-34)}" y="${Y(124)}" width="68" height="30" fill="#3d5a80" ${ST}/>
-      <path d="M${X(-38)} ${Y(205)} H${X(38)} L${X(40)} ${Y(115)} H${X(-40)} Z" fill="${c}" ${ST}/>`;
+      <path d="M${X(-38)} ${Y(205)} H${X(38)} L${X(40)} ${Y(115)} H${X(-40)} Z" fill="${c}" ${ST}/>
+      <path d="M${X(-15)} ${Y(205)} Q${cx} ${Y(190)} ${X(15)} ${Y(205)}" fill="none" stroke="${shade(state.colour, -0.25)}" stroke-width="5"/>
+      <path d="M${X(-38)} ${Y(124)} H${X(38)}" stroke="${shade(state.colour, -0.2)}" stroke-width="3"/>
+      <path d="M${X(-30)} ${Y(30)} H${X(-5)} M${X(5)} ${Y(30)} H${X(30)}" stroke="#6f8fb8" stroke-width="4"/>`;
   }
   s += `<rect x="${X(-8)}" y="${Y(222)}" width="16" height="20" fill="${skin}"/>
+    <ellipse cx="${X(-41)}" cy="${Y(246)}" rx="7" ry="9" fill="${skin}" ${ST}/><ellipse cx="${X(41)}" cy="${Y(246)}" rx="7" ry="9" fill="${skin}" ${ST}/>
     <circle cx="${cx}" cy="${Y(252)}" r="40" fill="${skin}" ${ST}/>`;
   s += girl
     ? `<path d="M${X(-41)} ${Y(254)} A41 41 0 0 1 ${X(41)} ${Y(254)} Q${X(8)} ${Y(276)} ${X(-41)} ${Y(254)} Z" fill="${hair}" ${ST}/>`
     : `<path d="M${X(-41)} ${Y(258)} A41 41 0 0 1 ${X(41)} ${Y(258)} Q${cx} ${Y(282)} ${X(-41)} ${Y(258)} Z" fill="${hair}" ${ST}/>`;
+  s += girl
+    ? `<path d="M${X(-26)} ${Y(276)} Q${X(-10)} ${Y(290)} ${X(10)} ${Y(287)}" fill="none" stroke="#a06a3c" stroke-width="4" stroke-linecap="round"/>`
+    : `<path d="M${X(-22)} ${Y(281)} Q${X(-8)} ${Y(290)} ${X(8)} ${Y(289)}" fill="none" stroke="#5a4c46" stroke-width="4" stroke-linecap="round"/>`;
   if (state.activity !== "photo"){
-    s += `<circle cx="${X(-14)}" cy="${Y(250)}" r="4.5" fill="${OL}"/><circle cx="${X(14)}" cy="${Y(250)}" r="4.5" fill="${OL}"/>
-      <circle cx="${X(-12.5)}" cy="${Y(251.8)}" r="1.6" fill="#ffffff"/><circle cx="${X(15.5)}" cy="${Y(251.8)}" r="1.6" fill="#ffffff"/>
+    s += `<ellipse cx="${X(-14)}" cy="${Y(249)}" rx="8" ry="9" fill="#ffffff" stroke="${OL}" stroke-width="1.2"/><ellipse cx="${X(14)}" cy="${Y(249)}" rx="8" ry="9" fill="#ffffff" stroke="${OL}" stroke-width="1.2"/>
+      <circle cx="${X(-13)}" cy="${Y(248)}" r="5" fill="${girl ? "#3b6ea5" : "#4a2f1c"}"/><circle cx="${X(15)}" cy="${Y(248)}" r="5" fill="${girl ? "#3b6ea5" : "#4a2f1c"}"/>
+      <circle cx="${X(-11)}" cy="${Y(250.5)}" r="1.9" fill="#ffffff"/><circle cx="${X(17)}" cy="${Y(250.5)}" r="1.9" fill="#ffffff"/>
+      <path d="M${X(-23)} ${Y(263)} Q${X(-14)} ${Y(269)} ${X(-6)} ${Y(264)} M${X(6)} ${Y(264)} Q${X(14)} ${Y(269)} ${X(23)} ${Y(263)}" fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M${X(1)} ${Y(243)} q5 7 -2 9" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
       <circle cx="${X(-24)}" cy="${Y(236)}" r="7" fill="#f08a8a" opacity=".35"/><circle cx="${X(24)}" cy="${Y(236)}" r="7" fill="#f08a8a" opacity=".35"/>`;
   }
-  if (state.activity !== "drinking") s += `<path d="M${X(-12)} ${Y(232)} Q${cx} ${Y(222)} ${X(12)} ${Y(232)}" fill="none" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`;
+  if (state.activity !== "drinking") s += `<path d="M${X(-13)} ${Y(233)} Q${cx} ${Y(212)} ${X(13)} ${Y(233)} Q${cx} ${Y(228)} ${X(-13)} ${Y(233)} Z" fill="#ffffff" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`;
   if (state.hat){
     const h = col(state.hat);
     s += hatType === "cap"

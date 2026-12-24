@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONFIG, COLOURS } from "../spot-the-difference/content.js";
-import { makeRound, hitTest, sentence, luminance, MIN_COLOUR_CONTRAST, MAX_PER_TYPE, SCENES } from "../spot-the-difference/spot.js";
+import { makeRound, hitTest, sentence, question, hintFor, luminance, MIN_COLOUR_CONTRAST, MAX_PER_TYPE, SCENES } from "../spot-the-difference/spot.js";
 
 const LEVELS = Object.keys(CONFIG.levels).map(Number);
 function* allRounds(step = 1){
@@ -94,5 +94,20 @@ test("both pictures can be drawn and every difference has two sentences", () => 
       assert.ok(!/undefined|null/.test(s1 + s2), `${s1} / ${s2}`);
       assert.notEqual(s1, s2, `${d.type} ${d.id} in ${c}/${r}`);
     }
+  }
+});
+
+test("hints: one question about an open difference, one about something that is the same", () => {
+  for (const [, c, r] of allRounds(11)){
+    const R = makeRound(c, r), found = new Set();
+    for (const player of [1, 2]) for (let n = 0; n < R.diffs.length; n++){
+      found.clear(); for (let i = 0; i < n; i++) found.add(i);
+      const h = hintFor(R, player, found);
+      assert.ok(!found.has(h.diff));
+      assert.equal(new Set(h.questions).size, 2, `${c}/${r}: ${h.questions}`);
+      assert.ok(h.questions.includes(question(R, R.diffs[h.diff])));
+      for (const q of h.questions) assert.ok(/^(Is|Where|What|How).+\?$/.test(q) && !/undefined|null/.test(q), q);
+    }
+    assert.equal(hintFor(R, 1, new Set(R.diffs.map((_, i) => i))), null);
   }
 });

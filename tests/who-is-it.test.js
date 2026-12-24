@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONFIG } from "../who-is-it/content.js";
-import { makeRound, makeBoard, modeOf, codeFor, lookKey, avatarSVG, FEATURE_KEYS } from "../who-is-it/people.js";
+import { makeRound, makeBoard, modeOf, codeFor, lookKey, avatarSVG, FEATURE_KEYS, twistFor, solvableWithoutColours } from "../who-is-it/people.js";
 
 const levels = Object.keys(CONFIG.levels).map(Number);
 const teamCodes = function* (){ for (const lv of levels) for (let c = lv * 1000; c < lv * 1000 + 500; c++) yield [lv, c]; };
@@ -77,4 +77,21 @@ test("no unique looks: every look is shared by at least a quarter of the people"
   };
   for (const [, c] of teamCodes()) for (let r = 1; r <= CONFIG.roundsPerGame; r++) check(makeRound(c, r).people, `${c}/${r}`);
   for (const [, c] of versusCodes()) for (let r = 1; r <= CONFIG.roundsPerGame; r++) check(makeBoard(c, r).people, `${c}/${r}`);
+});
+
+/* Round cards: same card on both devices, first round free, three different cards after that,
+   and "No colours" only when the person can be found without colour words. */
+test("round cards: first round free, no card twice, no-colours rounds can be solved", () => {
+  const seen = new Set();
+  for (const [, c] of teamCodes()){
+    const t = [1, 2, 3, 4].map(r => twistFor(c, r));
+    assert.equal(t[0], "free");
+    assert.equal(new Set(t).size, 4, `card twice in ${c}: ${t}`);
+    t.forEach((x, i) => {
+      seen.add(x);
+      assert.ok(CONFIG.twists[x], x);
+      if (x === "nocolours") assert.ok(solvableWithoutColours(makeRound(c, i + 1)), `${c}/${i + 1}`);
+    });
+  }
+  assert.equal(seen.size, Object.keys(CONFIG.twists).length);
 });
